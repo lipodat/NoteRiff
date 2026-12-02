@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <ApplicationIcon>Assets/Noteriff.ico</ApplicationIcon>
+    </PropertyGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Audio/basic-pitch.onnx" />
+        <AvaloniaResource Include="Assets/Noteriff.ico" />
+        <AvaloniaResource Include="Assets/Fonts/BootstrapIcons.ttf;Assets/Fonts/BootstrapIcons.LICENSE" />
+        <AvaloniaResource Include="Assets/Fonts/NotoMusic-Regular.ttf;Assets/Fonts/NotoMusic.LICENSE" />
+        <None Update="Audio/basic-pitch.LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Update="Audio/GeneralUser-GS.sf2;Audio/GeneralUser-GS.LICENSE;Audio/MeltySynth.LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+        <None Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+        <None Update="Assets/Fonts/*.LICENSE" Link="licenses/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+        <InternalsVisibleTo Include="Noteriff.App.Tests" />
+        <InternalsVisibleTo Include="Noteriff.Browser" />
+        <InternalsVisibleTo Include="Noteriff.iOS" />
+        <InternalsVisibleTo Include="Noteriff.Android" />
+        <PackageReference Include="AlphaTab" Version="1.9.0" />
+        <PackageReference Include="MeltySynth" Version="2.4.1" />
+        <ProjectReference Include="../Noteriff.Core/Noteriff.Core.csproj" />
+        <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14" />
+        <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    </ItemGroup>
+</Project>

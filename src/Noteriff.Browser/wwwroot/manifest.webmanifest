@@ -1,0 +1,11 @@
+{
+    "id": "./",
+    "name": "Noteriff",
+    "short_name": "Noteriff",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "landscape",
+    "background_color": "#0d1117",
+    "theme_color": "#0d1117"
+}

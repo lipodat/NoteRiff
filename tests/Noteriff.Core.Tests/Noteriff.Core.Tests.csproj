@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Noteriff.Core/Noteriff.Core.csproj" />
+        <PackageReference Include="xunit.v3" Version="4.0.3" />
+        <Using Include="Xunit" />
+    </ItemGroup>
+</Project>

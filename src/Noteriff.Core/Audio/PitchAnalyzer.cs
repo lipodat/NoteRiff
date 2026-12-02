@@ -1,0 +1,192 @@
+using Noteriff.Core.Music;
+
+namespace Noteriff.Core.Audio;
+
+public sealed class PitchAnalyzer
+{
+    private const double MinimumHz = 50;
+    private const double MaximumHz = 1500;
+    private const double ChordGateMarginDb = 8;
+
+    public static bool SupportsMidiPitch(double pitch) =>
+        440 * Math.Pow(2, (pitch - 69) / 12.0) is >= MinimumHz and <= MaximumHz;
+    private readonly int _sampleRate;
+    private readonly float[] _window;
+    private readonly int _pitchWindowLength;
+    private readonly int _chordWindowLength;
+    private readonly int _hopSize;
+    private readonly int _decimation;
+    private readonly double _analysisRate;
+    private readonly double[] _samples;
+    private readonly double[] _difference;
+    private readonly int _minLag;
+    private readonly int _maxLag;
+    private readonly AttackDetector _attackDetector;
+    private readonly ChordDetector _chordDetector;
+    private ChordDetector? _shortChordDetector;
+    private RingingNoteTarget? _ringingNoteTarget;
+    private RingingNoteDetector? _ringingNoteDetector;
+    private long _sampleNumber;
+    private long? _attackSample;
+    private int _count;
+    private int _bufferedSamples;
+
+    public PitchAnalyzer(int sampleRate)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(sampleRate, 8000);
+        _sampleRate = sampleRate;
+        _pitchWindowLength = (int)Math.Ceiling(sampleRate * 0.045);
+        _chordWindowLength = (int)Math.Ceiling(sampleRate * 0.130);
+        _window = new float[(int)Math.Ceiling(sampleRate * 0.180)];
+        _count = _window.Length - _pitchWindowLength;
+        _hopSize = (int)Math.Ceiling(sampleRate * 0.020);
+        _decimation = Math.Max(1, sampleRate / 12000);
+        _analysisRate = (double)sampleRate / _decimation;
+        _samples = new double[_pitchWindowLength / _decimation];
+        _minLag = (int)Math.Floor(_analysisRate / MaximumHz);
+        _maxLag = (int)Math.Ceiling(_analysisRate / MinimumHz) + 1;
+        _difference = new double[_maxLag + 1];
+        _attackDetector = new AttackDetector(sampleRate);
+        _chordDetector = new ChordDetector(sampleRate, _chordWindowLength);
+    }
+
+    public void Reset()
+    {
+        _count = _window.Length - _pitchWindowLength;
+        _bufferedSamples = 0;
+        _sampleNumber = 0;
+        _attackSample = null;
+        _attackDetector.Reset();
+        _ringingNoteTarget = null;
+        _ringingNoteDetector = null;
+    }
+
+    public AudioAnalysisFrame? AddSample(float sample, PitchSettings settings, ChordTarget? expectedChord = null,
+        RingingNoteTarget? ringingNote = null)
+    {
+        sample = float.IsFinite(sample) ? sample : 0;
+        _sampleNumber++;
+        if (_attackDetector.AddSample(sample, settings.NoiseGateDbfs))
+            _attackSample = _sampleNumber;
+        _window[_count++] = sample;
+        if (_bufferedSamples < _window.Length)
+            _bufferedSamples++;
+        if (_count < _window.Length)
+            return null;
+
+        var reading = AnalyzeWindow(settings, expectedChord, ringingNote) with
+        {
+            HasAttack = _attackSample.HasValue,
+            SamplesSinceAttack = _attackSample is { } attack ? (int)(_sampleNumber - attack) : null
+        };
+        _attackSample = null;
+        _window.AsSpan(_hopSize).CopyTo(_window);
+        _count -= _hopSize;
+        return reading;
+    }
+
+    private AudioAnalysisFrame AnalyzeWindow(PitchSettings settings, ChordTarget? expectedChord, RingingNoteTarget? ringingNote)
+    {
+        var pitchWindow = _window.AsSpan(_window.Length - _pitchWindowLength);
+        double sum = 0;
+        double sumOfSquares = 0;
+        foreach (var sample in pitchWindow)
+        {
+            sum += sample;
+            sumOfSquares += (double)sample * sample;
+        }
+
+        var mean = sum / pitchWindow.Length;
+        var power = sumOfSquares / pitchWindow.Length - mean * mean;
+        var levelDbfs = 10 * Math.Log10(Math.Max(1e-10, power));
+        var gatePower = Math.Pow(10, settings.NoiseGateDbfs / 10);
+        if (!ReferenceEquals(ringingNote, _ringingNoteTarget))
+        {
+            _ringingNoteTarget = ringingNote;
+            _ringingNoteDetector = ringingNote is null ? null : new RingingNoteDetector(ringingNote, _sampleRate, _window.Length);
+        }
+
+        var ringing = _bufferedSamples == _window.Length
+            ? _ringingNoteDetector?.Measure(_window, power, gatePower)
+            : null;
+        if (levelDbfs < settings.NoiseGateDbfs)
+            return new AudioAnalysisFrame(levelDbfs, null) { RingingNote = ringing };
+
+        if (expectedChord is { IsOctave: false, AllowsMutedStrum: false } chord)
+        {
+            // A quiet decay can briefly fit a two-tone template even though no chord was played.
+            if (chord.Pitches.Count == 2 && levelDbfs < Math.Min(-42, settings.NoiseGateDbfs + ChordGateMarginDb))
+                return new AudioAnalysisFrame(levelDbfs, null) { RingingNote = ringing };
+            return new AudioAnalysisFrame(levelDbfs, null)
+            {
+                RingingNote = ringing,
+                Chord = ((chord.CanUseShortWindow || chord.BendOpening is not null) && MatchesShortChord(chord, power, gatePower) ||
+                    _bufferedSamples >= _chordWindowLength && _chordDetector.Matches(_window.AsSpan(^_chordWindowLength), chord, power, gatePower))
+                    ? chord
+                    : null
+            };
+        }
+
+        // Average adjacent samples before decimating to reduce high-frequency aliasing.
+        for (var index = 0; index < _samples.Length; index++)
+        {
+            double average = 0;
+            for (var offset = 0; offset < _decimation; offset++)
+                average += pitchWindow[index * _decimation + offset];
+            _samples[index] = average / _decimation;
+        }
+
+        var reading = new AudioAnalysisFrame(levelDbfs, FindPitch(1 - settings.MinimumConfidence)) { RingingNote = ringing };
+        if (expectedChord is { AllowsMutedStrum: true, IsOctave: false } mutedChord && MatchesShortChord(mutedChord, power, gatePower))
+            reading = reading with { Chord = mutedChord };
+        return reading;
+    }
+
+    private bool MatchesShortChord(ChordTarget chord, double power, double gatePower)
+    {
+        // A short strum may end before the regular 130 ms window sees the chord clearly.
+        var length = (int)Math.Ceiling(_sampleRate * 0.065);
+        if (_bufferedSamples < length)
+            return false;
+
+        _shortChordDetector ??= new ChordDetector(_sampleRate, length);
+        return _shortChordDetector.Matches(_window.AsSpan(^length), chord, power, gatePower);
+    }
+
+    private PitchEstimate? FindPitch(double maximumDifference)
+    {
+        // YIN cumulative mean-normalized difference, using the same number of comparisons for every lag.
+        _difference[0] = 1;
+        var comparedSamples = _samples.Length - _maxLag;
+        double runningSum = 0;
+        for (var lag = 1; lag <= _maxLag; lag++)
+        {
+            double difference = 0;
+            for (var index = 0; index < comparedSamples; index++)
+            {
+                var delta = _samples[index] - _samples[index + lag];
+                difference += delta * delta;
+            }
+
+            runningSum += difference;
+            _difference[lag] = runningSum > 0 ? difference * lag / runningSum : 1;
+        }
+
+        for (var lag = _minLag; lag < _maxLag; lag++)
+        {
+            var left = _difference[lag - 1];
+            var center = _difference[lag];
+            var right = _difference[lag + 1];
+            if (center > maximumDifference || center > left || center > right)
+                continue;
+
+            var curvature = left - 2 * center + right;
+            var offset = curvature > 0 ? (left - right) / (2 * curvature) : 0;
+            var frequency = _analysisRate / (lag + offset);
+            if (frequency is >= MinimumHz and <= MaximumHz)
+                return new PitchEstimate(frequency, Math.Clamp(1 - center, 0, 1));
+        }
+
+        return null;
+    }
+}

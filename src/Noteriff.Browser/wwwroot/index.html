@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>Noteriff</title>
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #0d1117;
+            color: #e7edf5;
+            font-family: system-ui, sans-serif;
+        }
+        #viewport {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        #noteriff {
+            position: absolute;
+            inset: env(safe-area-inset-top) max(8px, env(safe-area-inset-right))
+                   env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+            touch-action: none;
+        }
+        @media (orientation: landscape) {
+            #noteriff {
+                inset-block: 0;
+            }
+        }
+        #rotate-device {
+            display: none;
+        }
+        @media (orientation: portrait) and (any-pointer: coarse) {
+            #noteriff {
+                visibility: hidden;
+            }
+            #rotate-device {
+                position: absolute;
+                inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+                display: grid;
+                place-items: center;
+                padding: 24px;
+                text-align: center;
+            }
+        }
+        /* Avalonia draws focus for the controls inside its canvas. */
+        #noteriff:focus,
+        #noteriff canvas:focus {
+            outline: none;
+        }
+        #loading {
+            display: grid;
+            height: 100%;
+            place-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="viewport">
+        <div id="noteriff"><div id="loading">Loading Noteriff…</div></div>
+        <div id="rotate-device" role="status"></div>
+    </div>
+    <script type="module">
+        import { dotnet } from "./_framework/dotnet.js";
+        import * as browserAudio from "./browser-audio.js";
+
+        function readLanguage() {
+            try {
+                const language = localStorage.getItem("noteriff-language");
+                if (language === "en" || language === "uk" || language === "pl") {
+                    return language;
+                }
+            } catch {
+                // Use the default language if storage is disabled.
+            }
+            return "en";
+        }
+
+        async function startApp(runtime) {
+            const host = document.querySelector("#noteriff");
+            // Resume on the browser's input event before Avalonia dispatches the button click.
+            for (const event of ["pointerup", "touchend", "click", "keydown"]) {
+                host.addEventListener(event, browserAudio.unlockReferenceAudio, { capture: true, passive: true });
+            }
+            const NativeResizeObserver = window.ResizeObserver;
+            const isAppCanvas = element => element instanceof HTMLCanvasElement && host.contains(element);
+
+            // Device emulation can report the host display's pixel size with the emulated DPR.
+            // Let Avalonia use its CSS-size fallback when those values disagree.
+            window.ResizeObserver = class extends NativeResizeObserver {
+                #densityTimers = new Map();
+
+                constructor(callback) {
+                    super((entries, observer) => callback(entries.map(entry => {
+                        const pixels = entry.devicePixelContentBoxSize?.[0];
+                        if (!pixels || !isAppCanvas(entry.target)) {
+                            return entry;
+                        }
+
+                        const { width, height } = entry.contentRect;
+                        const dpr = window.devicePixelRatio;
+                        if (Math.abs(pixels.inlineSize - width * dpr) <= 1 &&
+                            Math.abs(pixels.blockSize - height * dpr) <= 1) {
+                            return entry;
+                        }
+
+                        return { target: entry.target, contentBoxSize: entry.contentBoxSize, contentRect: entry.contentRect };
+                    }), observer));
+                }
+
+                observe(element, options) {
+                    super.observe(element, options);
+                    if (!isAppCanvas(element)) {
+                        return;
+                    }
+
+                    // DevTools can change DPR without notifying a content-box observer.
+                    clearInterval(this.#densityTimers.get(element));
+                    let density = window.devicePixelRatio;
+                    const timer = setInterval(() => {
+                        if (density !== window.devicePixelRatio) {
+                            density = window.devicePixelRatio;
+                            super.unobserve(element);
+                            super.observe(element, options);
+                        }
+                    }, 200);
+                    this.#densityTimers.set(element, timer);
+                }
+
+                unobserve(element) {
+                    clearInterval(this.#densityTimers.get(element));
+                    this.#densityTimers.delete(element);
+                    super.unobserve(element);
+                }
+
+                disconnect() {
+                    for (const timer of this.#densityTimers.values()) {
+                        clearInterval(timer);
+                    }
+                    this.#densityTimers.clear();
+                    super.disconnect();
+                }
+            };
+            try {
+                await runtime.runMain(runtime.getConfig().mainAssemblyName, []);
+            } finally {
+                window.ResizeObserver = NativeResizeObserver;
+            }
+        }
+
+        const language = readLanguage();
+        const startupText = {
+            uk: ["Завантаження Noteriff…", "Не вдалося запустити Noteriff."],
+            en: ["Loading Noteriff…", "Could not start Noteriff."],
+            pl: ["Ładowanie Noteriff…", "Nie udało się uruchomić Noteriff."]
+        }[language];
+        document.documentElement.lang = language;
+        document.querySelector("#loading").textContent = startupText[0];
+
+        try {
+            const runtime = await dotnet.withConfig({ loadAllSatelliteResources: true })
+                .withResourceLoader((_type, name, url, integrity, behavior) => {
+                    if (name.split("/").at(-1).startsWith("Noteriff.") &&
+                        (behavior === "assembly" || behavior === "pdb" || behavior === "resource")) {
+                        return fetch(url, { cache: "no-store", integrity });
+                    }
+                }).create();
+            runtime.setModuleImports("noteriff", {
+                ...browserAudio,
+                getLanguage: () => language,
+                setRotateDeviceMessage(message) {
+                    document.querySelector("#rotate-device").textContent = message;
+                },
+                saveLanguage(language) {
+                    try {
+                        localStorage.setItem("noteriff-language", language);
+                    } catch {
+                        // The language still changes for this page when storage is disabled.
+                    }
+                    document.documentElement.lang = language;
+                }
+            });
+            await startApp(runtime);
+            document.querySelector("#loading")?.remove();
+        } catch (error) {
+            document.querySelector("#noteriff").textContent = `${startupText[1]} ${error.message}`;
+            console.error(error);
+        }
+    </script>
+</body>
+</html>

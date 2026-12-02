@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="UnisonPrompt" xml:space="preserve"><value>Унісон {0} · зіграйте підсвічені струни разом</value></data>
+  <data name="MixedSingleStrumPrompt" xml:space="preserve"><value>Зіграйте підсвічені струни разом · перевіряється {0}</value></data>
+  <data name="MixedChordStrumPrompt" xml:space="preserve"><value>Акорд із приглушеними струнами · зіграйте підсвічені струни</value></data>
+  <data name="FollowTrackTuning" xml:space="preserve"><value>Стрій доріжки</value></data>
+  <data name="PracticeTuningIncompatible" xml:space="preserve"><value>У строї {0} цю партію неможливо зіграти на тих самих струнах. У тюнері вибери «Стрій доріжки» або інший стрій.</value></data>
+  <data name="TunerAuto" xml:space="preserve"><value>Авто</value></data>
+  <data name="TuningConfirmation" xml:space="preserve"><value>Підтвердження строю</value></data>
+  <data name="AllStringsInTune" xml:space="preserve"><value>Усі струни налаштовано</value></data>
+  <data name="TuneNextString" xml:space="preserve"><value>Струну {0} налаштовано · зіграй струну {1}</value></data>
+  <data name="HoldTuning" xml:space="preserve"><value>Дай струні прозвучати</value></data>
+  <data name="RiffInEMinor" xml:space="preserve"><value>Риф у E minor</value></data>
+  <data name="NoteriffBuiltInSong" xml:space="preserve"><value>Noteriff · вбудована композиція</value></data>
+  <data name="Spider1234" xml:space="preserve"><value>Павук 1–2–3–4</value></data>
+  <data name="Spider1324" xml:space="preserve"><value>Павук 1–3–2–4</value></data>
+  <data name="CoordinationAllSixStrings" xml:space="preserve"><value>Координація · усі шість струн</value></data>
+  <data name="FingerIndependenceAllSixStrings" xml:space="preserve"><value>Незалежність пальців · усі шість струн</value></data>
+  <data name="CMajorScale" xml:space="preserve"><value>Гама C major</value></data>
+  <data name="AMinorScale" xml:space="preserve"><value>Гама A minor</value></data>
+  <data name="ScalesOneOctave" xml:space="preserve"><value>Гами · одна октава</value></data>
+  <data name="ScalesNaturalMinor" xml:space="preserve"><value>Гами · натуральний мінор</value></data>
+  <data name="AMinorPentatonic" xml:space="preserve"><value>Пентатоніка A minor</value></data>
+  <data name="EMinorPentatonic" xml:space="preserve"><value>Пентатоніка E minor</value></data>
+  <data name="PentatonicsFifthPosition" xml:space="preserve"><value>Пентатоніки · п’ята позиція</value></data>
+  <data name="PentatonicsOpenStrings" xml:space="preserve"><value>Пентатоніки · відкриті струни</value></data>
+  <data name="TheFileContainsNoMeasures" xml:space="preserve"><value>У файлі немає тактів.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Без назви</value></data>
+  <data name="Track" xml:space="preserve"><value>Доріжка {0}</value></data>
+  <data name="CouldNotImport" xml:space="preserve"><value>Не вдалося імпортувати «{0}»: {1}</value></data>
+  <data name="TheFileContainsNoSixStringGuitarTracksWithNotes" xml:space="preserve"><value>У файлі немає шестиструнних гітарних доріжок із нотами.</value></data>
+  <data name="ChooseGuitarProTablature" xml:space="preserve"><value>Виберіть табулатуру Guitar Pro (.gp3, .gp4, .gp5, .gpx або .gp).</value></data>
+  <data name="PracticeSections" xml:space="preserve"><value>Секції</value></data>
+  <data name="PreviousPracticeResult" xml:space="preserve"><value>Цілі зіграно: {0}/{1} у попередній спробі, {2}/{1} зараз</value></data>
+  <data name="PracticeLastHeard" xml:space="preserve"><value>Чую {0}</value></data>
+  <data name="SamePitchDifferentString" xml:space="preserve"><value>та сама нота на іншій струні</value></data>
+  <data name="SilentPractice" xml:space="preserve"><value>Без кліку</value></data>
+  <data name="AudibleCountIn" xml:space="preserve"><value>Лише відлік</value></data>
+  <data name="Metronome" xml:space="preserve"><value>Метроном</value></data>
+  <data name="PracticeOutputUnavailable" xml:space="preserve"><value>Звуковий вихід практики недоступний</value></data>
+  <data name="PreviewNote" xml:space="preserve"><value>Слухати звідси</value></data>
+  <data name="PreviewRange" xml:space="preserve"><value>Слухати A–B</value></data>
+  <data name="BatchImportSummary" xml:space="preserve"><value>Додано: {0} · Уже в бібліотеці: {1} · Помилки: {2}</value></data>
+  <data name="AutoTempo" xml:space="preserve"><value>Автотемп</value></data>
+  <data name="AutoTempoHint" xml:space="preserve"><value>Підвищує швидкість на 5 процентних пунктів після двох чистих повторів. Ручна зміна швидкості вимикає автотемп.</value></data>
+  <data name="ChordTransitions" xml:space="preserve"><value>Переходи між акордами</value></data>
+  <data name="ChordTransitionsFor" xml:space="preserve"><value>Акордові переходи · {0}</value></data>
+  <data name="StopNotePreview" xml:space="preserve"><value>Зупинити</value></data>
+  <data name="NotePreviewUnavailable" xml:space="preserve"><value>Не вдалося відтворити звук. Перевірте аудіовихід Windows.</value></data>
+  <data name="InputLatencyCompensation" xml:space="preserve"><value>Компенсація затримки входу, мс</value></data>
+  <data name="MeasureNoiseFloor" xml:space="preserve"><value>Виміряти шум</value></data>
+  <data name="RecordDiagnosticAudio" xml:space="preserve"><value>Зберігати аудіо для діагностики</value></data>
+  <data name="UseBasicPitch" xml:space="preserve"><value>Basic Pitch ONNX у режимі «Чекати ноту»</value></data>
+  <data name="BasicPitchHint" xml:space="preserve"><value>Основний детектор нот і атак у режимі «Чекати ноту». «Грати в темпі» та спеціальні техніки використовують звичайне розпізнавання.</value></data>
+  <data name="BasicPitchActive" xml:space="preserve"><value>Basic Pitch ONNX</value></data>
+  <data name="ClassicRecognition" xml:space="preserve"><value>Звичайне розпізнавання</value></data>
+  <data name="LayoutPreviewAudio" xml:space="preserve"><value>Тест інтерфейсу</value></data>
+  <data name="BasicPitchUnavailable" xml:space="preserve"><value>Basic Pitch недоступний. Працює звичайне розпізнавання.</value></data>
+  <data name="DiagnosticAudioHint" xml:space="preserve"><value>Після практики зберігає локально останні 30 секунд вибраного входу до фільтрації.</value></data>
+  <data name="ApplyNoiseGate" xml:space="preserve"><value>Застосувати поріг</value></data>
+  <data name="RemainQuietToMeasure" xml:space="preserve"><value>Не грайте дві секунди.</value></data>
+  <data name="NoiseFloorMeasured" xml:space="preserve"><value>Шумовий фон {0:0.0} дБFS · запропонований поріг {1} дБFS</value></data>
+  <data name="NoiseMeasurementIncomplete" xml:space="preserve"><value>Вимірювання перервано. Спробуйте ще раз із активним прослуховуванням.</value></data>
+  <data name="NoiseGateApplied" xml:space="preserve"><value>Поріг {0} дБFS. Натисніть «Зберегти», щоб використовувати його під час практики.</value></data>
+  <data name="WaitingForPluck" xml:space="preserve"><value>Очікую нової атаки</value></data>
+  <data name="SongVersionNumber" xml:space="preserve"><value>Версія {0}</value></data>
+  <data name="SongAddedAt" xml:space="preserve"><value>Додано {0}</value></data>
+  <data name="TheTrackContainsNotesOutsideTheTablature" xml:space="preserve"><value>Доріжка містить ноти поза межами табулатури.</value></data>
+  <data name="NoPracticeNotes" xml:space="preserve"><value>На цій доріжці немає нот для практики.</value></data>
+  <data name="WhammyBar" xml:space="preserve"><value>тремоло-важіль</value></data>
+  <data name="ComplexBend" xml:space="preserve"><value>складний бенд</value></data>
+  <data name="BendChordOpening" xml:space="preserve"><value>Акорд із бендом · зіграйте початкові висоти разом</value></data>
+  <data name="BendChordOpeningOrPeak" xml:space="preserve"><value>Акорд із бендом · зараховується початок акорду або вершина підтяжки</value></data>
+  <data name="BendPitchSequence" xml:space="preserve"><value>Бенд {0} тону · струна {1}, {2}</value></data>
+  <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>цільова висота поза діапазоном розпізнавання</value></data>
+  <data name="Harmonic" xml:space="preserve"><value>флажолет</value></data>
+  <data name="MutedSingleString" xml:space="preserve"><value>Приглушений удар · легко торкніться струни {0} і вдарте по ній</value></data>
+  <data name="TiedContinuation" xml:space="preserve"><value>продовження попередньої ноти</value></data>
+  <data name="Home" xml:space="preserve"><value>Головна</value></data>
+  <data name="Songs" xml:space="preserve"><value>Пісні</value></data>
+  <data name="Chords" xml:space="preserve"><value>Акорди</value></data>
+  <data name="Exercises" xml:space="preserve"><value>Вправи</value></data>
+  <data name="Search" xml:space="preserve"><value>Пошук</value></data>
+  <data name="SearchTheLibrary" xml:space="preserve"><value>Пошук у бібліотеці</value></data>
+  <data name="AddGuitarProFile" xml:space="preserve"><value>Додати GP3–GP5</value></data>
+  <data name="BuildFingerCoordinationAcrossAllSixStrings" xml:space="preserve"><value>Вправа на координацію пальців на всіх шести струнах.</value></data>
+  <data name="OpenExercise" xml:space="preserve"><value>Відкрити вправу</value></data>
+  <data name="Frets14" xml:space="preserve"><value>Лади 1–4</value></data>
+  <data name="SongsArrow" xml:space="preserve"><value>Пісні →</value></data>
+  <data name="ABuiltInRiffAndYourGuitarProTabs" xml:space="preserve"><value>Вбудований риф і твої табулатури Guitar Pro</value></data>
+  <data name="ChordReference" xml:space="preserve"><value>Довідник акордів</value></data>
+  <data name="ChordReferenceArrow" xml:space="preserve"><value>Довідник акордів →</value></data>
+  <data name="ChordsPowerChordsAndFingerings" xml:space="preserve"><value>Акорди, паверкорди та їхні аплікатури</value></data>
+  <data name="ExercisesArrow" xml:space="preserve"><value>Вправи →</value></data>
+  <data name="SpiderDrillsScalesAndPentatonics" xml:space="preserve"><value>Павук, гами й пентатоніки</value></data>
+  <data name="ChordType" xml:space="preserve"><value>Тип акорду</value></data>
+  <data name="BasicChords" xml:space="preserve"><value>Базові акорди</value></data>
+  <data name="PowerChords" xml:space="preserve"><value>Паверкорди</value></data>
+  <data name="Triads" xml:space="preserve"><value>Тризвуки</value></data>
+  <data name="SixthAndSeventhChords" xml:space="preserve"><value>Акорди з секстою або септимою</value></data>
+  <data name="ExtendedChords" xml:space="preserve"><value>Розширені акорди</value></data>
+  <data name="AllTypes" xml:space="preserve"><value>Усі типи</value></data>
+  <data name="LibraryItems" xml:space="preserve"><value>Елементи бібліотеки</value></data>
+  <data name="FingeringVariation" xml:space="preserve"><value>Варіант аплікатури</value></data>
+  <data name="IndexFinger" xml:space="preserve"><value>Вказівний</value></data>
+  <data name="MiddleFinger" xml:space="preserve"><value>Середній</value></data>
+  <data name="RingFinger" xml:space="preserve"><value>Безіменний</value></data>
+  <data name="LittleFinger" xml:space="preserve"><value>Мізинець</value></data>
+  <data name="OpenMute" xml:space="preserve"><value>○ відкрита · × пропустити</value></data>
+  <data name="CouldNotReadTheSavedSongs" xml:space="preserve"><value>Не вдалося прочитати збережені пісні.</value></data>
+  <data name="GuitarPractice" xml:space="preserve"><value>Практика гітари</value></data>
+  <data name="TitleOrArtist" xml:space="preserve"><value>Назва або виконавець</value></data>
+  <data name="ChordNameOrType" xml:space="preserve"><value>Назва акорду або тип</value></data>
+  <data name="ExerciseNameOrType" xml:space="preserve"><value>Назва або тип вправи</value></data>
+  <data name="SongsChordsAndExercises" xml:space="preserve"><value>Пісні, акорди й вправи</value></data>
+  <data name="EnterASongArtistChordOrExercise" xml:space="preserve"><value>Введи назву пісні, гурту, акорду або вправи.</value></data>
+  <data name="NoResultsFound" xml:space="preserve"><value>За цим запитом нічого не знайдено.</value></data>
+  <data name="PracticeChord" xml:space="preserve"><value>Практикувати акорд</value></data>
+  <data name="OpenTablature" xml:space="preserve"><value>Відкрити табулатуру</value></data>
+  <data name="OpenPosition" xml:space="preserve"><value>відкрита позиція</value></data>
+  <data name="Fret" xml:space="preserve"><value>{0}-й лад</value></data>
+  <data name="Strings" xml:space="preserve"><value>{0} · {1} · {2} стр.</value></data>
+  <data name="CouldNotOpenTheSavedTablature" xml:space="preserve"><value>Не вдалося відкрити збережену табулатуру.</value></data>
+  <data name="CouldNotAddTheGuitarProTablature" xml:space="preserve"><value>Не вдалося додати табулатуру Guitar Pro.</value></data>
+  <data name="AddGuitarProTablature" xml:space="preserve"><value>Додати табулатуру Guitar Pro</value></data>
+  <data name="UnknownArtist" xml:space="preserve"><value>Виконавець невідомий</value></data>
+  <data name="TheSavedTablatureFileIsMissing" xml:space="preserve"><value>Збережений файл табулатури відсутній.</value></data>
+  <data name="BackLibrary" xml:space="preserve"><value>← Бібліотека</value></data>
+  <data name="BackToTablature" xml:space="preserve"><value>До табулатури</value></data>
+  <data name="Tuner" xml:space="preserve"><value>Тюнер</value></data>
+  <data name="Settings" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="WaitForNote" xml:space="preserve"><value>Чекати ноту</value></data>
+  <data name="PlayInTempo" xml:space="preserve"><value>Грати в темпі</value></data>
+  <data name="Pause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="Stop" xml:space="preserve"><value>Завершити</value></data>
+  <data name="StandardTuning44" xml:space="preserve"><value>Стандартний стрій · 4/4</value></data>
+  <data name="MinorArpeggioExercise" xml:space="preserve"><value>Арпеджіо E minor</value></data>
+  <data name="MinorArpeggioDescription" xml:space="preserve"><value>Арпеджіо · відкритий акорд на шести струнах</value></data>
+  <data name="AlternatingBassExercise" xml:space="preserve"><value>Пальцевий перебір C–Am</value></data>
+  <data name="AlternatingBassDescription" xml:space="preserve"><value>Великий палець чергує струни 5 і 4, решта грають 3–2–1</value></data>
+  <data name="PracticeOptions" xml:space="preserve"><value>Параметри практики</value></data>
+  <data name="PracticeMenu" xml:space="preserve"><value>Дії</value></data>
+  <data name="CancelDialog" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="PracticeMixer" xml:space="preserve"><value>Гучність відтворення</value></data>
+  <data name="SoundSettings" xml:space="preserve"><value>Звук</value></data>
+  <data name="ListenToInput" xml:space="preserve"><value>Слухати</value></data>
+  <data name="SoundAfterPractice" xml:space="preserve"><value>Звук доступний після завершення практики</value></data>
+  <data name="SoundUnavailableInPreview" xml:space="preserve"><value>Аудіовхід недоступний у вебперегляді</value></data>
+  <data name="RepeatAndNavigation" xml:space="preserve"><value>Параметри й повтор A–B</value></data>
+  <data name="ExitPractice" xml:space="preserve"><value>Вийти з практики</value></data>
+  <data name="SkipPracticeNote" xml:space="preserve"><value>Пропустити ноту</value></data>
+  <data name="PracticeExpected" xml:space="preserve"><value>Очікуємо: {0}</value></data>
+  <data name="CheckSound" xml:space="preserve"><value>Перевірити звук</value></data>
+  <data name="SlowerPractice" xml:space="preserve"><value>Зменшити темп на 5 BPM</value></data>
+  <data name="FasterPractice" xml:space="preserve"><value>Збільшити темп на 5 BPM</value></data>
+  <data name="CurrentPracticeRange" xml:space="preserve"><value>Такти {0}–{1}</value></data>
+  <data name="WholePracticeTrack" xml:space="preserve"><value>Вся партія</value></data>
+  <data name="PracticeDeviceChannel" xml:space="preserve"><value>{0} · канал {1}</value></data>
+  <data name="PracticeInputIdle" xml:space="preserve"><value>Вхід очікує</value></data>
+  <data name="PracticeInputNeedsAttention" xml:space="preserve"><value>Перевірте вхід</value></data>
+  <data name="HideChordHints" xml:space="preserve"><value>Приховати діаграми акордів</value></data>
+  <data name="SimplifiedTechniques" xml:space="preserve"><value>Спрощена техніка</value></data>
+  <data name="SimplifiedTechniquesHint" xml:space="preserve"><value>Грати бенди без підтяжки та пропускати флажолети. Такти й ритм зберігаються.</value></data>
+  <data name="SimplifiedTechniquesEmpty" xml:space="preserve"><value>Без флажолетів на вибраних струнах не залишиться нот для практики.</value></data>
+  <data name="HandPositionForChord" xml:space="preserve"><value>Позиція · {0}</value></data>
+  <data name="LeftHandFinger" xml:space="preserve"><value>ліва рука: {0}</value></data>
+  <data name="SuggestedLeftHandFinger" xml:space="preserve"><value>підказка для лівої руки: {0}</value></data>
+  <data name="SoundCheckOpenString" xml:space="preserve"><value>Зіграйте відкриту шосту струну ({0}).</value></data>
+  <data name="SoundCheckStart" xml:space="preserve"><value>Почніть прослуховування, щоб перевірити вхід.</value></data>
+  <data name="SoundCheckChooseInput" xml:space="preserve"><value>Виберіть інший аудіовхід або під’єднайте пристрій і натисніть «Оновити».</value></data>
+  <data name="SoundCheckNoSignal" xml:space="preserve"><value>Сигналу ще немає або він тихий. Зіграйте струну й перевірте канал.</value></data>
+  <data name="SoundCheckUnclear" xml:space="preserve"><value>Сигнал є. Стабільної висоти поки не визначено.</value></data>
+  <data name="SoundCheckMatch" xml:space="preserve"><value>Почуто {0}. Вхід працює.</value></data>
+  <data name="SoundCheckHeard" xml:space="preserve"><value>Почуто {0}. Звірте струну та стрій.</value></data>
+  <data name="AllSavedSongs" xml:space="preserve"><value>Усі таби</value></data>
+  <data name="RecentSavedSongs" xml:space="preserve"><value>Недавні</value></data>
+  <data name="FavoriteSavedSongs" xml:space="preserve"><value>Обране</value></data>
+  <data name="NoFavoriteTabs" xml:space="preserve"><value>Обраних табулатур поки немає.</value></data>
+  <data name="FilterSavedSongs" xml:space="preserve"><value>Фільтр табів</value></data>
+  <data name="AddFavoriteSong" xml:space="preserve"><value>До обраного</value></data>
+  <data name="RemoveFavoriteSong" xml:space="preserve"><value>Прибрати з обраного</value></data>
+  <data name="OpenSongFromBeginning" xml:space="preserve"><value>Відкрити спочатку</value></data>
+  <data name="SongTrackNumber" xml:space="preserve"><value>Доріжка {0}</value></data>
+  <data name="SongPracticedDate" xml:space="preserve"><value>Відкривали {0}</value></data>
+  <data name="SongResumeDetails" xml:space="preserve"><value>{0} · {1}
+Останнє відкриття {2}</value></data>
+  <data name="SavePracticeClip" xml:space="preserve"><value>Зберегти уривок</value></data>
+  <data name="PracticeClipName" xml:space="preserve"><value>Назва уривка</value></data>
+  <data name="SavedPracticeClips" xml:space="preserve"><value>Збережені уривки</value></data>
+  <data name="OpenPracticeClip" xml:space="preserve"><value>Відкрити уривок</value></data>
+  <data name="PracticeClipSaved" xml:space="preserve"><value>Уривок «{0}» збережено.</value></data>
+  <data name="CouldNotSaveSongPractice" xml:space="preserve"><value>Не вдалося зберегти стан пісні.</value></data>
+  <data name="RepeatWeakRange" xml:space="preserve"><value>Повторити складні такти {0}–{1}</value></data>
+  <data name="PracticeStrings" xml:space="preserve"><value>Струни</value></data>
+  <data name="SelectedPracticeStrings" xml:space="preserve"><value>Струни · {0}</value></data>
+  <data name="PracticeStringNumber" xml:space="preserve"><value>Струна {0} · {1}</value></data>
+  <data name="ApplyPracticeStrings" xml:space="preserve"><value>Застосувати</value></data>
+  <data name="PracticeMixTitle" xml:space="preserve"><value>Гучність практики, %</value></data>
+  <data name="ClickVolume" xml:space="preserve"><value>Клік</value></data>
+  <data name="PartVolume" xml:space="preserve"><value>Вибрана партія</value></data>
+  <data name="BackingVolume" xml:space="preserve"><value>Акомпанемент</value></data>
+  <data name="PlayScoreParts" xml:space="preserve"><value>З партіями</value></data>
+  <data name="PlayScorePartsHint" xml:space="preserve"><value>Відтворювати партії в режимі темпу. Використовуйте навушники або окремий гітарний вхід.</value></data>
+  <data name="MeasureInputLatency" xml:space="preserve"><value>Виміряти затримку</value></data>
+  <data name="LatencyMeasurementHint" xml:space="preserve"><value>Подайте тестовий звук зі звичного виходу на вибраний вхід кабелем або через мікрофон.</value></data>
+  <data name="LatencyMeasurementRunning" xml:space="preserve"><value>Відтворюються тестові сигнали…</value></data>
+  <data name="LatencyMeasurementReady" xml:space="preserve"><value>Виміряно {0} мс. Натисніть «Зберегти», щоб застосувати.</value></data>
+  <data name="LatencyMeasurementNoReturn" xml:space="preserve"><value>Немає стабільного тестового сигналу. Перевірте шлях від виходу до входу.</value></data>
+  <data name="LatencyMeasurementFailed" xml:space="preserve"><value>Вимірювання зупинено через помилку аудіопристрою.</value></data>
+  <data name="MeasureTimingCounts" xml:space="preserve"><value>Рано {0} · вчасно {1} · пізно {2}</value></data>
+  <data name="OverfilledMeasuresExtended" xml:space="preserve"><value>Такти, подовжені для збереження нот за їхніми межами ({0}).</value></data>
+  <data name="ShowTabNoteNames" xml:space="preserve"><value>Показувати назви нот над табулатурою</value></data>
+  <data name="FollowRepeats" xml:space="preserve"><value>З повторами</value></data>
+  <data name="FollowRepeatsHint" xml:space="preserve"><value>Іти за повторами й альтернативними закінченнями Guitar Pro. Зміна порядку скидає позицію та цикл A–B.</value></data>
+  <data name="RepeatImportFailed" xml:space="preserve"><value>Не вдалося розгорнути повтори. Доступні записані такти. {0}</value></data>
+  <data name="GuitarTrack" xml:space="preserve"><value>Гітарна доріжка</value></data>
+  <data name="ChordDiagramLegend" xml:space="preserve"><value>Жовтий — вказівний, фіолетовий — середній, блакитний — безіменний, помаранчевий — мізинець. ○ — відкрита струна, × — приглушена або не задіяна.</value></data>
+  <data name="Now" xml:space="preserve"><value>Зараз</value></data>
+  <data name="Next" xml:space="preserve"><value>Далі</value></data>
+  <data name="Tablature" xml:space="preserve"><value>Табулатура</value></data>
+  <data name="Speed" xml:space="preserve"><value>Швидкість</value></data>
+  <data name="PlaybackTempoBpm" xml:space="preserve"><value>Темп відтворення в BPM</value></data>
+  <data name="ResetOriginalTempo" xml:space="preserve"><value>Повернути оригінальний темп</value></data>
+  <data name="Zoom" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Зменшити масштаб</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Збільшити масштаб</value></data>
+  <data name="SixStringTablature" xml:space="preserve"><value>Шестиструнна табулатура</value></data>
+  <data name="Measures" xml:space="preserve"><value>Такти</value></data>
+  <data name="GoToMeasure" xml:space="preserve"><value>Перехід до такту</value></data>
+  <data name="Restart" xml:space="preserve"><value>Спочатку</value></data>
+  <data name="BackMeasure" xml:space="preserve"><value>← Такт</value></data>
+  <data name="PreviousNote" xml:space="preserve"><value>Попередня нота</value></data>
+  <data name="NextNote" xml:space="preserve"><value>Наступна нота</value></data>
+  <data name="DragTheTablatureOrMeasureSliderBackArrowPreviousNextNote" xml:space="preserve"><value>Перетягніть табулатуру або повзунок тактів    ·    ← / →  попередня / наступна нота</value></data>
+  <data name="GuitarProMeasures" xml:space="preserve"><value>Guitar Pro {0} · Тактів: {1}</value></data>
+  <data name="EArrowStandardTuning" xml:space="preserve"><value>{0} · E♭ → стандартний стрій</value></data>
+  <data name="CouldNotSaveTheSettings" xml:space="preserve"><value>Не вдалося зберегти налаштування.</value></data>
+  <data name="Open" xml:space="preserve"><value>відкрита</value></data>
+  <data name="Fret2" xml:space="preserve"><value>лад {0}</value></data>
+  <data name="StartBentBySkip" xml:space="preserve"><value>Почніть із підтяжки на {0} · пропустіть: {1}</value></data>
+  <data name="Skip" xml:space="preserve"><value>{0} · пропустіть: {1}</value></data>
+  <data name="SkipInThisMode" xml:space="preserve"><value>У цьому режимі пропустіть: {0}</value></data>
+  <data name="MutedStrumPlayTheHighlightedStrings" xml:space="preserve"><value>Приглушений удар · зіграйте підсвічені струни</value></data>
+  <data name="OctaveChecksTheLowerNote" xml:space="preserve"><value>Октава · перевіряється нижня нота</value></data>
+  <data name="PowerChordPlayTheHighlightedNotes" xml:space="preserve"><value>Паверкорд · зіграйте підсвічені ноти</value></data>
+  <data name="ChordPlayTheHighlightedStrings" xml:space="preserve"><value>Акорд · зіграйте підсвічені струни</value></data>
+  <data name="TwoNotesPlayThemTogether" xml:space="preserve"><value>Дві ноти · зіграйте їх разом</value></data>
+  <data name="BendAndReleaseString" xml:space="preserve"><value>Бенд {0} і назад · струна {1}, {2}</value></data>
+  <data name="BendUpString" xml:space="preserve"><value>Бенд {0} вгору · струна {1}, {2}</value></data>
+  <data name="HarmonicLightlyTouchStringAboveFret" xml:space="preserve"><value>Флажолет {0} · легко торкніться струни {1} над ладом {2}</value></data>
+  <data name="String" xml:space="preserve"><value>{0} · струна {1}, {2}</value></data>
+  <data name="String2" xml:space="preserve"><value>{0}  ·  струна {1}  ·  {2}</value></data>
+  <data name="NoteOfMeasure" xml:space="preserve"><value>Нота {0} з {1}  ·  такт {2}</value></data>
+  <data name="LastNoteSkippedPracticeFinished" xml:space="preserve"><value>Останню ноту пропущено. Практику завершено.</value></data>
+  <data name="ThisFileIsAlreadyInTheLibraryOpenedTheSavedCopy" xml:space="preserve"><value>Цей файл уже є в бібліотеці. Відкрито збережену копію.</value></data>
+  <data name="InputPlayTheHighlightedNote" xml:space="preserve"><value>Аудіовхід: {0} · Зіграйте підсвічену ноту.</value></data>
+  <data name="CouldNotOpenTheAudioInputCheckSettingsCode0x" xml:space="preserve"><value>Не вдалося відкрити аудіовхід. Перевірте «Налаштування». Код 0x{0:X8}.</value></data>
+  <data name="TheAudioStreamWasInterruptedCode0x" xml:space="preserve"><value>Аудіопотік перервано. Код 0x{0:X8}.</value></data>
+  <data name="ExerciseFinishedPlayedMissed" xml:space="preserve"><value>Вправу завершено. Зіграно: {0} · пропущено: {1}.</value></data>
+  <data name="MutedStrum" xml:space="preserve"><value>приглушений удар</value></data>
+  <data name="OctaveFromTheLowerNote" xml:space="preserve"><value>октаву за нижньою нотою</value></data>
+  <data name="PowerChord" xml:space="preserve"><value>паверкорд</value></data>
+  <data name="Chord" xml:space="preserve"><value>акорд</value></data>
+  <data name="TwoNotes" xml:space="preserve"><value>дві ноти</value></data>
+  <data name="Bend" xml:space="preserve"><value>бенд</value></data>
+  <data name="AcceptedExerciseFinished" xml:space="preserve"><value>Прийнято {0}. Вправу завершено.</value></data>
+  <data name="AcceptedPlayAFreshAttack" xml:space="preserve"><value>Прийнято {0}. Потрібна нова атака.</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Прийнято {0}.</value></data>
+  <data name="HeardTarget" xml:space="preserve"><value>Чую {0} · ціль {1}</value></data>
+  <data name="GetReady" xml:space="preserve"><value>Приготуйтесь · {0}</value></data>
+  <data name="PlayingInTempoPlayedMissed" xml:space="preserve"><value>Гра в темпі · зіграно: {0} · пропущено: {1}</value></data>
+  <data name="Paused" xml:space="preserve"><value>Пауза.</value></data>
+  <data name="PlayTheHighlightedNoteAgain" xml:space="preserve"><value>Зіграйте підсвічену ноту заново.</value></data>
+  <data name="PracticeFinished" xml:space="preserve"><value>Практику завершено.</value></data>
+  <data name="CouldNotStopTheAudioSessionCode0x" xml:space="preserve"><value>Помилка під час завершення аудіосеансу. Код 0x{0:X8}.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Продовжити</value></data>
+  <data name="SkipArrow" xml:space="preserve"><value>Пропустити  →</value></data>
+  <data name="WindowsHasNoDefaultAudioInput" xml:space="preserve"><value>У Windows немає аудіовходу за замовчуванням.</value></data>
+  <data name="TheSavedAudioInputIsUnavailableChooseAnInputInSettings" xml:space="preserve"><value>Збережений аудіовхід недоступний.</value></data>
+  <data name="SettingsNoteriff" xml:space="preserve"><value>Налаштування — Noteriff</value></data>
+  <data name="Tuning" xml:space="preserve"><value>Стрій</value></data>
+  <data name="PlayEStandardPartsInStandardTuning" xml:space="preserve"><value>Грати партії в E♭ standard у стандартному строї</value></data>
+  <data name="AudioInput" xml:space="preserve"><value>Аудіовхід</value></data>
+  <data name="WasapiDevice" xml:space="preserve"><value>Пристрій WASAPI</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Channel" xml:space="preserve"><value>Канал</value></data>
+  <data name="StartListening" xml:space="preserve"><value>Почати прослуховування</value></data>
+  <data name="StringToTune" xml:space="preserve"><value>Струна для налаштування</value></data>
+  <data name="NoiseGateDbfs" xml:space="preserve"><value>Поріг сигналу, дБFS</value></data>
+  <data name="NoiseGate" xml:space="preserve"><value>Поріг сигналу</value></data>
+  <data name="MinimumConfidence" xml:space="preserve"><value>Поріг упевненості, %</value></data>
+  <data name="MinimumConfidence2" xml:space="preserve"><value>Поріг упевненості</value></data>
+  <data name="PitchToleranceCents" xml:space="preserve"><value>Допуск ноти, центи</value></data>
+  <data name="PitchTolerance" xml:space="preserve"><value>Допуск ноти</value></data>
+  <data name="SignalLevelRms" xml:space="preserve"><value>Рівень сигналу (RMS)</value></data>
+  <data name="SignalLevel" xml:space="preserve"><value>Рівень сигналу</value></data>
+  <data name="Note" xml:space="preserve"><value>Нота —</value></data>
+  <data name="FrequencyDeviationConfidence" xml:space="preserve"><value>Частота —    Відхилення —    Упевненість —</value></data>
+  <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="SystemDefaultAudioInput" xml:space="preserve"><value>Системний аудіовхід за замовчуванням</value></data>
+  <data name="String3" xml:space="preserve"><value>Струна {0} · {1}</value></data>
+  <data name="TunerNoteriff" xml:space="preserve"><value>Тюнер — Noteriff</value></data>
+  <data name="StandardTuning" xml:space="preserve"><value>Стандартний стрій</value></data>
+  <data name="TrackTuning" xml:space="preserve"><value>Стрій доріжки: {0}</value></data>
+  <data name="PracticeTuning" xml:space="preserve"><value>Стрій для практики: {0}</value></data>
+  <data name="SavedAudioInputUnavailable" xml:space="preserve"><value>Збережений аудіовхід недоступний</value></data>
+  <data name="CouldNotListTheAudioInputs" xml:space="preserve"><value>Не вдалося отримати список аудіовходів.</value></data>
+  <data name="HzChannels" xml:space="preserve"><value>{0} Гц · каналів: {1}</value></data>
+  <data name="Input" xml:space="preserve"><value>Вхід: {0}</value></data>
+  <data name="CouldNotReadTheSelectedAudioInputFormat" xml:space="preserve"><value>Не вдалося прочитати формат вибраного аудіовходу.</value></data>
+  <data name="ListeningPlayOneNote" xml:space="preserve"><value>Прослуховування активне. Зіграйте одну ноту.</value></data>
+  <data name="CouldNotStartListening" xml:space="preserve"><value>Не вдалося почати прослуховування.</value></data>
+  <data name="TheAudioStreamWasInterruptedCheckTheDeviceOrRefreshTheList" xml:space="preserve"><value>Аудіопотік перервано. Перевірте пристрій або оновіть список.</value></data>
+  <data name="Dbfs" xml:space="preserve"><value>{0:0.0} дБFS</value></data>
+  <data name="Note2" xml:space="preserve"><value>Нота {0}</value></data>
+  <data name="HzCentsConfidence" xml:space="preserve"><value>{0:0.00} Гц    {1:+0.0;-0.0;0.0} центів    Упевненість {2:P0}</value></data>
+  <data name="StartListening2" xml:space="preserve"><value>Почніть прослуховування</value></data>
+  <data name="PlayOpenString" xml:space="preserve"><value>Зіграйте відкриту струну {0}</value></data>
+  <data name="HeardCheckThatYouArePlayingString" xml:space="preserve"><value>Чую {0} · перевірте, чи звучить струна {1}</value></data>
+  <data name="TightenTheString" xml:space="preserve"><value>Підтягніть струну</value></data>
+  <data name="LoosenTheString" xml:space="preserve"><value>Послабте струну</value></data>
+  <data name="StringInTune" xml:space="preserve"><value>Струна налаштована</value></data>
+  <data name="Cents" xml:space="preserve"><value>{0:+0.0;-0.0;0.0} цента · {1}</value></data>
+  <data name="ListeningStopped" xml:space="preserve"><value>Прослуховування зупинено.</value></data>
+  <data name="CouldNotStopTheAudioSession" xml:space="preserve"><value>Помилка під час завершення аудіосеансу.</value></data>
+  <data name="Stop2" xml:space="preserve"><value>Зупинити</value></data>
+  <data name="Code0x" xml:space="preserve"><value>{0} Код 0x{1:X8}.</value></data>
+  <data name="Tone" xml:space="preserve"><value>{0} тон</value></data>
+  <data name="Tone2" xml:space="preserve"><value>{0} тону</value></data>
+  <data name="Thumb" xml:space="preserve"><value>Великий палець</value></data>
+  <data name="InterfaceLanguage" xml:space="preserve"><value>Мова інтерфейсу</value></data>
+  <data name="PowerChord2" xml:space="preserve"><value>Паверкорд</value></data>
+  <data name="Major" xml:space="preserve"><value>Мажор</value></data>
+  <data name="Minor" xml:space="preserve"><value>Мінор</value></data>
+  <data name="Diminished" xml:space="preserve"><value>Зменшений</value></data>
+  <data name="Augmented" xml:space="preserve"><value>Збільшений</value></data>
+  <data name="SuspendedSecond" xml:space="preserve"><value>Заміна терції секундою</value></data>
+  <data name="SuspendedFourth" xml:space="preserve"><value>Заміна терції квартою</value></data>
+  <data name="MajorSixth" xml:space="preserve"><value>Мажор із секстою</value></data>
+  <data name="MinorSixth" xml:space="preserve"><value>Мінор із секстою</value></data>
+  <data name="DominantSeventh" xml:space="preserve"><value>Домінантсептакорд</value></data>
+  <data name="MajorSeventh" xml:space="preserve"><value>Мажорний септакорд</value></data>
+  <data name="MinorSeventh" xml:space="preserve"><value>Мінорний септакорд</value></data>
+  <data name="MinorMajorSeventh" xml:space="preserve"><value>Мінор із великою септимою</value></data>
+  <data name="DiminishedSeventh" xml:space="preserve"><value>Зменшений септакорд</value></data>
+  <data name="HalfDiminishedSeventh" xml:space="preserve"><value>Напівзменшений септакорд</value></data>
+  <data name="SuspendedFourthSeventh" xml:space="preserve"><value>Септакорд із квартою</value></data>
+  <data name="DominantSeventhFlatFive" xml:space="preserve"><value>Домінантсептакорд зі зниженою квінтою</value></data>
+  <data name="DominantSeventhSharpFive" xml:space="preserve"><value>Домінантсептакорд із підвищеною квінтою</value></data>
+  <data name="MajorAddNinth" xml:space="preserve"><value>Мажор із ноною</value></data>
+  <data name="MinorAddNinth" xml:space="preserve"><value>Мінор із ноною</value></data>
+  <data name="MajorSixthNinth" xml:space="preserve"><value>Мажор із секстою та ноною</value></data>
+  <data name="DominantNinth" xml:space="preserve"><value>Домінантнонакорд</value></data>
+  <data name="MajorNinth" xml:space="preserve"><value>Мажорний нонакорд</value></data>
+  <data name="MinorNinth" xml:space="preserve"><value>Мінорний нонакорд</value></data>
+  <data name="DominantSeventhFlatNinth" xml:space="preserve"><value>Домінантсептакорд зі зниженою ноною</value></data>
+  <data name="DominantSeventhSharpNinth" xml:space="preserve"><value>Домінантсептакорд із підвищеною ноною</value></data>
+  <data name="DominantEleventh" xml:space="preserve"><value>Домінантовий ундецимакорд</value></data>
+  <data name="MinorEleventh" xml:space="preserve"><value>Мінорний ундецимакорд</value></data>
+  <data name="DominantThirteenth" xml:space="preserve"><value>Домінантовий терцдецимакорд</value></data>
+  <data name="MajorThirteenth" xml:space="preserve"><value>Мажорний терцдецимакорд</value></data>
+  <data name="MinorThirteenth" xml:space="preserve"><value>Мінорний терцдецимакорд</value></data>
+  <data name="RepeatMeasures" xml:space="preserve"><value>Повторювати такти</value></data>
+  <data name="FirstLoopMeasure" xml:space="preserve"><value>Перший такт повтору</value></data>
+  <data name="LastLoopMeasure" xml:space="preserve"><value>Останній такт повтору</value></data>
+  <data name="InvalidLoopRange" xml:space="preserve"><value>Виберіть діапазон A–B із нотами для практики. Перший такт має бути перед останнім або збігатися з ним.</value></data>
+  <data name="LoopRestarted" xml:space="preserve"><value>Повтор від початку уривка. Зіграйте підсвічену ноту.</value></data>
+  <data name="PracticeSummaryTitle" xml:space="preserve"><value>Підсумок практики</value></data>
+  <data name="CompletedPracticePass" xml:space="preserve"><value>Прохід {0} · {1}</value></data>
+  <data name="PartialPracticePass" xml:space="preserve"><value>Незавершений прохід {0} · {1}</value></data>
+  <data name="SummaryMeasure" xml:space="preserve"><value>Такт</value></data>
+  <data name="SummaryAccepted" xml:space="preserve"><value>Зіграно</value></data>
+  <data name="SummaryMissed" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="SummaryUnsupported" xml:space="preserve"><value>Не підтримано</value></data>
+  <data name="SummaryAudioGap" xml:space="preserve"><value>Збій аудіо</value></data>
+  <data name="RepeatSelectedMeasure" xml:space="preserve"><value>Повторювати такт {0}</value></data>
+  <data name="RepeatSelectedRange" xml:space="preserve"><value>Повторювати такти {0}–{1}</value></data>
+  <data name="CloseSummary" xml:space="preserve"><value>Закрити</value></data>
+  <data name="LibraryTitle" xml:space="preserve"><value>Бібліотека</value></data>
+  <data name="MyTabs" xml:space="preserve"><value>Мої таби</value></data>
+  <data name="AddTabs" xml:space="preserve"><value>Додати таби</value></data>
+  <data name="StartPractice" xml:space="preserve"><value>Почати</value></data>
+  <data name="PracticeMode" xml:space="preserve"><value>Режим практики</value></data>
+  <data name="ChooseAnotherInput" xml:space="preserve"><value>Вибрати інший вхід</value></data>
+  <data name="AdvancedRecognition" xml:space="preserve"><value>Розширені параметри розпізнавання</value></data>
+  <data name="SearchAllLibrary" xml:space="preserve"><value>Пісні, акорди й вправи</value></data>
+  <data name="SetLoopStartHere" xml:space="preserve"><value>Поставити A на поточному такті</value></data>
+  <data name="SetLoopEndHere" xml:space="preserve"><value>Поставити B на поточному такті</value></data>
+  <data name="PracticeInputOpenFailed" xml:space="preserve"><value>Не вдалося відкрити аудіовхід. Код 0x{0:X8}.</value></data>
+  <data name="LoopStartLabel" xml:space="preserve"><value>A · Початковий такт</value></data>
+  <data name="LoopEndLabel" xml:space="preserve"><value>B · Кінцевий такт</value></data>
+  <data name="UseCurrentMeasure" xml:space="preserve"><value>Поточний</value></data>
+  <data name="PracticeStringsHint" xml:space="preserve"><value>Вибери струни для вправи. Ноти на вимкнених струнах пропускаються.</value></data>
+  <data name="NotePosition" xml:space="preserve"><value>Нота {0}/{1}</value></data>
+  <data name="ChordVoicingDetails" xml:space="preserve"><value>{0} · струн: {1}</value></data>
+  <data name="BrowserMicrophone" xml:space="preserve"><value>Мікрофон браузера</value></data>
+  <data name="BrowserMicrophoneUnavailable" xml:space="preserve"><value>Не вдалося підключити мікрофон. Перевір дозвіл на доступ у браузері.</value></data>
+  <data name="BrowserMicrophoneNeedsHttps" xml:space="preserve"><value>На телефоні для доступу до мікрофона відкрий прев’ю через HTTPS.</value></data>
+  <data name="ReferencePlaybackUnavailable" xml:space="preserve"><value>Не вдалося відтворити ноти. Перевір гучність на пристрої.</value></data>
+  <data name="RotateDevice" xml:space="preserve"><value>Поверни пристрій в альбомну орієнтацію.</value></data>
+  <data name="SystemMicrophone" xml:space="preserve"><value>Системний мікрофон</value></data>
+  <data name="SystemMicrophoneUnavailable" xml:space="preserve"><value>Мікрофон недоступний. Перевір дозвіл для Noteriff у параметрах пристрою.</value></data>
+  <data name="ExistingTab" xml:space="preserve"><value>Табулатура в бібліотеці</value></data>
+  <data name="UpdateExistingTab" xml:space="preserve"><value>Оновити існуючу</value></data>
+  <data name="CreateTabCopy" xml:space="preserve"><value>Створити копію</value></data>
+  <data name="ExistingTabFound" xml:space="preserve"><value>У бібліотеці є файл «{0}»</value></data>
+  <data name="UpdateTabWarning" xml:space="preserve"><value>Оновлення збереже табулатуру в обраному, якщо її вже додано, і скине позицію практики та збережені фрагменти A/B.</value></data>
+  <data name="DeleteFromLibrary" xml:space="preserve"><value>Видалити з бібліотеки</value></data>
+  <data name="DeleteTabs" xml:space="preserve"><value>Видалити</value></data>
+  <data name="ConfirmDeleteTabCount" xml:space="preserve"><value>Видалити вибрані табулатури з бібліотеки? Вибрано: {0}.</value></data>
+  <data name="DeclineDeleteTabs" xml:space="preserve"><value>Ні</value></data>
+  <data name="ConfirmDeleteTabs" xml:space="preserve"><value>Так</value></data>
+  <data name="CouldNotDeleteTabs" xml:space="preserve"><value>Не вдалося видалити табулатури. Кількість: {0}.</value></data>
+  <data name="NoSavedTabsToDelete" xml:space="preserve"><value>У бібліотеці поки немає імпортованих табулатур.</value></data>
+  <data name="UpdatedTabCount" xml:space="preserve"><value>Оновлено: {0}.</value></data>
+  <data name="ListenShort" xml:space="preserve"><value>Слухати</value></data>
+  <data name="PreparingReferenceAudio" xml:space="preserve"><value>Готуємо гітарний звук…</value></data>
+</root>

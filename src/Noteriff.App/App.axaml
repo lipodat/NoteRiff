@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Noteriff.App.Localization"
+             x:Class="Noteriff.App.App"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <FontFamily x:Key="BootstrapIcons">avares://Noteriff.App/Assets/Fonts#bootstrap-icons</FontFamily>
+        <x:String x:Key="IconBack">&#xF12F;</x:String>
+        <x:String x:Key="IconPlay">&#xF4F4;</x:String>
+        <x:String x:Key="IconRestart">&#xF117;</x:String>
+        <x:String x:Key="IconPrevious">&#xF284;</x:String>
+        <x:String x:Key="IconNext">&#xF285;</x:String>
+        <x:String x:Key="IconStop">&#xF592;</x:String>
+        <x:String x:Key="IconSettings">&#xF3E5;</x:String>
+        <x:String x:Key="IconMinus">&#xF2EA;</x:String>
+        <x:String x:Key="IconPlus">&#xF4FE;</x:String>
+        <x:String x:Key="IconPause">&#xF4C3;</x:String>
+        <x:String x:Key="IconHeadphones">&#xF413;</x:String>
+        <x:String x:Key="IconSearch">&#xF52A;</x:String>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="Window">
+            <Setter Property="Icon" Value="avares://Noteriff.App/Assets/Noteriff.ico" />
+        </Style>
+        <Style Selector="TextBox, ComboBox, NumericUpDown">
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="TextBlock.bootstrap-icon">
+            <Setter Property="FontFamily" Value="{StaticResource BootstrapIcons}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+    </Application.Styles>
+    <Application.DataTemplates>
+        <DataTemplate DataType="loc:LocalizedLabel" x:DataType="loc:LocalizedLabel">
+            <TextBlock Text="{Binding Value}" />
+        </DataTemplate>
+    </Application.DataTemplates>
+</Application>

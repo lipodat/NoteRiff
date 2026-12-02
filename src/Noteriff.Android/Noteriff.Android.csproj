@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-android36.0</TargetFramework>
+        <SupportedOSPlatformVersion>31.0</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <ApplicationTitle>Noteriff</ApplicationTitle>
+        <ApplicationId>com.noteriff.app</ApplicationId>
+        <ApplicationDisplayVersion>0.1.5</ApplicationDisplayVersion>
+        <ApplicationVersion>6</ApplicationVersion>
+        <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+        <AndroidPackageFormats>apk</AndroidPackageFormats>
+        <TrimMode>copy</TrimMode>
+        <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Android" Version="12.1.6" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+        <ProjectReference Include="../Noteriff.App/Noteriff.App.csproj"
+            GlobalPropertiesToRemove="RuntimeIdentifier;RuntimeIdentifiers;SelfContained" />
+        <AndroidAsset Include="../Noteriff.App/Audio/GeneralUser-GS.sf2" Link="Audio/GeneralUser-GS.sf2" />
+        <AndroidAsset Include="../Noteriff.App/Audio/GeneralUser-GS.LICENSE" Link="Audio/GeneralUser-GS.LICENSE" />
+        <AndroidAsset Include="../Noteriff.App/Audio/MeltySynth.LICENSE" Link="Audio/MeltySynth.LICENSE" />
+        <AndroidAsset Include="../Noteriff.App/Audio/basic-pitch.LICENSE" Link="Audio/basic-pitch.LICENSE" />
+        <AndroidAsset Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" />
+        <AndroidAsset Include="../../licenses/*.txt;../Noteriff.App/Assets/Fonts/*.LICENSE" Link="licenses/%(Filename)%(Extension)" />
+    </ItemGroup>
+</Project>

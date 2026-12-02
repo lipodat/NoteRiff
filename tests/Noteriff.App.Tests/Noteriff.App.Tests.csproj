@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Noteriff.App/Noteriff.App.csproj" />
+        <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
+        <PackageReference Include="xunit.v3" Version="4.0.3" />
+        <Using Include="Xunit" />
+        <None Update="Fixtures/*.gp4" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

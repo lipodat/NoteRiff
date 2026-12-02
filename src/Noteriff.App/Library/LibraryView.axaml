@@ -1,0 +1,215 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Noteriff.App.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:library="using:Noteriff.App.Library"
+             xmlns:tab="using:Noteriff.App.Tablature"
+             x:Class="Noteriff.App.Library.LibraryView" Background="Transparent">
+    <UserControl.Resources>
+        <ControlTheme x:Key="LibraryEntryTheme" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="EntrySurface" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="8">
+                        <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#EntrySurface">
+                <Setter Property="Background" Value="#293A43" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#EntrySurface">
+                <Setter Property="Background" Value="#263D34" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#EntrySurface">
+                <Setter Property="BorderBrush" Value="#73E6BA" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="MaxDropDownHeight" Value="180" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox.open-overlay StackPanel.catalog-labels">
+            <Setter Property="Margin" Value="0,0,60,0" />
+        </Style>
+        <Style Selector="RadioButton.library-tab">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="TabSurface" Background="Transparent" Padding="9,6" CornerRadius="8">
+                        <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.library-tab:checked /template/ Border#TabSurface">
+            <Setter Property="Background" Value="#263D34" />
+        </Style>
+        <Style Selector="RadioButton.library-tab:pointerover /template/ Border#TabSurface">
+            <Setter Property="Background" Value="#293A43" />
+        </Style>
+        <Style Selector="RadioButton.library-tab:focus-visible /template/ Border#TabSurface">
+            <Setter Property="Background" Value="#35483E" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+    <Grid x:Name="LibraryContent" Margin="10,8" MaxWidth="1240" RowDefinitions="44,Auto,*,Auto" RowSpacing="6">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{loc:Translate Key=LibraryTitle}" FontSize="19" FontWeight="SemiBold"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="ContinueButton" MinHeight="44" MaxWidth="300" IsVisible="False"
+                Click="ContinueClicked">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPlay}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{loc:Translate Key=Resume}" FontSize="12" />
+                        <TextBlock x:Name="ResumeTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+            <Button Grid.Column="2" x:Name="ImportSongButton" MinHeight="44" Classes="advance" Content="{loc:Translate Key=AddTabs}"
+                ToolTip.Tip="Ctrl+O" Click="AddClicked" />
+            <Button Grid.Column="3" x:Name="LibrarySettingsButton" Width="44" Padding="0"
+                AutomationProperties.Name="{loc:Translate Key=Settings}"
+                ToolTip.Tip="{loc:Translate Key=Settings}" Click="SettingsClicked">
+                <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconSettings}" />
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+            <WrapPanel x:Name="LibrarySections" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
+                <RadioButton x:Name="SongsNav" Classes="library-tab" GroupName="LibrarySection"
+                    Content="{loc:Translate Key=MyTabs}" Tag="Songs" IsCheckedChanged="Navigate" />
+                <RadioButton x:Name="FavoritesNav" Classes="library-tab" GroupName="LibrarySection"
+                    Content="{loc:Translate Key=FavoriteSavedSongs}" Tag="Favorites" IsCheckedChanged="Navigate" />
+                <RadioButton Classes="library-tab" GroupName="LibrarySection"
+                    Content="{loc:Translate Key=Exercises}" Tag="Exercises" IsCheckedChanged="Navigate" />
+                <RadioButton Classes="library-tab" GroupName="LibrarySection"
+                    Content="{loc:Translate Key=Chords}" Tag="Chords" IsCheckedChanged="Navigate" />
+            </WrapPanel>
+            <TextBox Grid.Column="1" x:Name="FindBox" HorizontalAlignment="Stretch" MaxWidth="440"
+                MinHeight="44" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                PlaceholderText="{loc:Translate Key=Search}" PlaceholderForeground="#A9B6C7"
+                AutomationProperties.Name="{loc:Translate Key=SearchTheLibrary}" TextChanged="SearchChanged">
+                <TextBox.InnerLeftContent>
+                    <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconSearch}" Margin="9,0,2,0"
+                        IsHitTestVisible="False" VerticalAlignment="Center" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <ComboBox Grid.Column="2" x:Name="SongFilter" Width="184" SelectedIndex="0"
+                SelectionChanged="SongFilterChanged" AutomationProperties.Name="{loc:Translate Key=FilterSavedSongs}">
+                <ComboBoxItem Content="{loc:Translate Key=AllSavedSongs, AsContent=True}" />
+                <ComboBoxItem Content="{loc:Translate Key=RecentSavedSongs, AsContent=True}" />
+            </ComboBox>
+        </Grid>
+
+        <Grid Grid.Row="2" x:Name="CatalogLayout" ColumnDefinitions="*,0" RowDefinitions="*,0">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+                <ComboBox x:Name="ChordTypePicker" MinHeight="44" IsVisible="False" SelectedIndex="0" SelectionChanged="ChordTypeChanged"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Translate Key=ChordType}">
+                    <ComboBoxItem Content="{loc:Translate Key=BasicChords, AsContent=True}" Tag="Basic" />
+                    <ComboBoxItem Content="{loc:Translate Key=PowerChords, AsContent=True}" Tag="Power" />
+                    <ComboBoxItem Content="{loc:Translate Key=Triads, AsContent=True}" Tag="Triad" />
+                    <ComboBoxItem Content="{loc:Translate Key=SixthAndSeventhChords, AsContent=True}" Tag="SixthOrSeventh" />
+                    <ComboBoxItem Content="{loc:Translate Key=ExtendedChords, AsContent=True}" Tag="Extended" />
+                    <ComboBoxItem Content="{loc:Translate Key=AllTypes, AsContent=True}" Tag="All" />
+                </ComboBox>
+                <Panel Grid.Row="1">
+                    <ListBox x:Name="CatalogList" Background="Transparent" SelectionChanged="EntryChanged"
+                        ItemContainerTheme="{StaticResource LibraryEntryTheme}"
+                        AutomationProperties.Name="{loc:Translate Key=LibraryItems}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="library:CatalogEntry">
+                                <StackPanel Classes="catalog-labels" Spacing="3" ToolTip.Tip="{Binding Subtitle}">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding ListSubtitle}" Foreground="#A9B6C7" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="EmptyResults" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        TextAlignment="Center" TextWrapping="Wrap" Margin="14" IsHitTestVisible="False" />
+                </Panel>
+                <WrapPanel Grid.Row="2" x:Name="SongActions" IsVisible="False" ItemSpacing="6" LineSpacing="6" Margin="0,0,50,0">
+                    <Button x:Name="ResumeSongButton" Content="{loc:Translate Key=Resume}" IsVisible="False" Click="ResumeSelectedSong" />
+                    <Button x:Name="FavoriteSongButton" IsVisible="False" Click="ToggleFavorite" />
+                    <ComboBox x:Name="SavedClipsPicker" IsVisible="False" MaxWidth="210"
+                        AutomationProperties.Name="{loc:Translate Key=SavedPracticeClips}" />
+                    <Button x:Name="OpenClipButton" IsVisible="False" Content="{loc:Translate Key=OpenPracticeClip}" Click="OpenSelectedClip" />
+                </WrapPanel>
+                <Button Grid.Row="1" x:Name="OpenEntryButton" Classes="advance" Width="44" Padding="0"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="False" Click="OpenSelected">
+                    <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPlay}" />
+                </Button>
+            </Grid>
+            <Border Grid.Column="1" x:Name="SelectedEntryPanel" IsVisible="False"
+                Background="#151C24" BorderBrush="#2B3844" BorderThickness="1" CornerRadius="8" Padding="8">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <ComboBox x:Name="VoicingPicker" SelectionChanged="VoicingChanged" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{loc:Translate Key=FingeringVariation}" />
+                            <Button Grid.Column="1" x:Name="OpenChordButton" Classes="advance" Width="44" Padding="0"
+                                Click="OpenSelected" AutomationProperties.Name="{loc:Translate Key=PracticeChord}"
+                                ToolTip.Tip="{loc:Translate Key=PracticeChord}">
+                                <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPlay}" />
+                            </Button>
+                        </Grid>
+                        <tab:ChordDiagram x:Name="Diagram" IsCompact="False" />
+                        <WrapPanel ItemSpacing="9" LineSpacing="5">
+                            <TextBlock Text="{loc:Translate Key=IndexFinger}" Foreground="{x:Static tab:ChordDiagram.IndexBrush}" />
+                            <TextBlock Text="{loc:Translate Key=MiddleFinger}" Foreground="{x:Static tab:ChordDiagram.MiddleBrush}" />
+                            <TextBlock Text="{loc:Translate Key=RingFinger}" Foreground="{x:Static tab:ChordDiagram.RingBrush}" />
+                            <TextBlock Text="{loc:Translate Key=LittleFinger}" Foreground="{x:Static tab:ChordDiagram.LittleBrush}" />
+                        </WrapPanel>
+                        <TextBlock Text="{loc:Translate Key=OpenMute}" Foreground="#A9B6C7" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Row="3" MaxHeight="62" IsVisible="{Binding #LibraryStatus.IsVisible}"
+            HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="LibraryStatus" IsVisible="False" TextWrapping="Wrap"
+                AutomationProperties.LiveSetting="Polite" />
+        </ScrollViewer>
+    </Grid>
+    <Border x:Name="ImportChoiceOverlay" IsVisible="False" Background="#B0000000"
+        KeyboardNavigation.TabNavigation="Cycle">
+        <Border Background="#151B23" BorderBrush="#334153" BorderThickness="1" CornerRadius="8"
+            Margin="8" Padding="12" MaxWidth="510" VerticalAlignment="Center">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="ImportChoiceTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ComboBox x:Name="ImportTarget" HorizontalAlignment="Stretch" SelectionChanged="ImportTargetChanged"
+                        AutomationProperties.Name="{loc:Translate Key=ExistingTab}" />
+                    <TextBlock Text="{loc:Translate Key=UpdateTabWarning}" TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <Button x:Name="UpdateExistingButton" Content="{loc:Translate Key=UpdateExistingTab}"
+                            Classes="advance" IsEnabled="False" Click="UpdateExistingClicked" />
+                        <Button Content="{loc:Translate Key=CreateTabCopy}" Click="CreateCopyClicked" />
+                        <Button x:Name="CancelImportChoice" Content="{loc:Translate Key=CancelDialog}" Click="CancelImportChoiceClicked" />
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Border>
+    </Panel>
+</UserControl>

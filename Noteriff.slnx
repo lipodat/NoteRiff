@@ -1,0 +1,17 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/Noteriff.Android/Noteriff.Android.csproj">
+            <Deploy />
+        </Project>
+        <Project Path="src/Noteriff.App/Noteriff.App.csproj" />
+        <Project Path="src/Noteriff.Browser/Noteriff.Browser.csproj" />
+        <Project Path="src/Noteriff.Core/Noteriff.Core.csproj" />
+        <Project Path="src/Noteriff.iOS/Noteriff.iOS.csproj">
+            <Deploy />
+        </Project>
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Noteriff.App.Tests/Noteriff.App.Tests.csproj" />
+        <Project Path="tests/Noteriff.Core.Tests/Noteriff.Core.Tests.csproj" />
+    </Folder>
+</Solution>

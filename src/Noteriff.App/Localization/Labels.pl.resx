@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="UnisonPrompt" xml:space="preserve"><value>Unisono {0} · zagraj podświetlone struny razem</value></data>
+  <data name="MixedSingleStrumPrompt" xml:space="preserve"><value>Uderz razem w podświetlone struny · sprawdzany dźwięk: {0}</value></data>
+  <data name="MixedChordStrumPrompt" xml:space="preserve"><value>Akord z tłumionymi strunami · uderz w podświetlone struny</value></data>
+  <data name="FollowTrackTuning" xml:space="preserve"><value>Zgodnie ze strojem ścieżki</value></data>
+  <data name="PracticeTuningIncompatible" xml:space="preserve"><value>Tej partii nie można zagrać na tych samych strunach w stroju {0}. W tunerze wybierz strój ścieżki lub inny strój.</value></data>
+  <data name="TunerAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="TuningConfirmation" xml:space="preserve"><value>Potwierdzenie strojenia</value></data>
+  <data name="AllStringsInTune" xml:space="preserve"><value>Wszystkie struny są nastrojone</value></data>
+  <data name="TuneNextString" xml:space="preserve"><value>Struna {0} jest nastrojona · zagraj strunę {1}</value></data>
+  <data name="HoldTuning" xml:space="preserve"><value>Pozwól strunie wybrzmieć</value></data>
+  <data name="RiffInEMinor" xml:space="preserve"><value>Riff w e-moll</value></data>
+  <data name="NoteriffBuiltInSong" xml:space="preserve"><value>Noteriff · utwór wbudowany</value></data>
+  <data name="Spider1234" xml:space="preserve"><value>Pająk 1–2–3–4</value></data>
+  <data name="Spider1324" xml:space="preserve"><value>Pająk 1–3–2–4</value></data>
+  <data name="CoordinationAllSixStrings" xml:space="preserve"><value>Koordynacja · wszystkie sześć strun</value></data>
+  <data name="FingerIndependenceAllSixStrings" xml:space="preserve"><value>Niezależność palców · wszystkie sześć strun</value></data>
+  <data name="CMajorScale" xml:space="preserve"><value>Gama C-dur</value></data>
+  <data name="AMinorScale" xml:space="preserve"><value>Gama a-moll</value></data>
+  <data name="ScalesOneOctave" xml:space="preserve"><value>Gamy · jedna oktawa</value></data>
+  <data name="ScalesNaturalMinor" xml:space="preserve"><value>Gamy · skala molowa naturalna</value></data>
+  <data name="AMinorPentatonic" xml:space="preserve"><value>Pentatonika a-moll</value></data>
+  <data name="EMinorPentatonic" xml:space="preserve"><value>Pentatonika e-moll</value></data>
+  <data name="PentatonicsFifthPosition" xml:space="preserve"><value>Pentatoniki · piąta pozycja</value></data>
+  <data name="PentatonicsOpenStrings" xml:space="preserve"><value>Pentatoniki · puste struny</value></data>
+  <data name="TheFileContainsNoMeasures" xml:space="preserve"><value>Plik nie zawiera taktów.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Bez tytułu</value></data>
+  <data name="Track" xml:space="preserve"><value>Ścieżka {0}</value></data>
+  <data name="CouldNotImport" xml:space="preserve"><value>Nie udało się zaimportować „{0}”. {1}</value></data>
+  <data name="TheFileContainsNoSixStringGuitarTracksWithNotes" xml:space="preserve"><value>Plik nie zawiera ścieżek gitary sześciostrunowej z nutami.</value></data>
+  <data name="ChooseGuitarProTablature" xml:space="preserve"><value>Wybierz plik tabulatury Guitar Pro (.gp3, .gp4, .gp5, .gpx lub .gp).</value></data>
+  <data name="PracticeSections" xml:space="preserve"><value>Sekcje</value></data>
+  <data name="PreviousPracticeResult" xml:space="preserve"><value>Trafienia: {0}/{1} w poprzedniej próbie, {2}/{1} teraz</value></data>
+  <data name="PracticeLastHeard" xml:space="preserve"><value>Słychać {0}</value></data>
+  <data name="SamePitchDifferentString" xml:space="preserve"><value>ten sam dźwięk na innej strunie</value></data>
+  <data name="SilentPractice" xml:space="preserve"><value>Bez metronomu</value></data>
+  <data name="AudibleCountIn" xml:space="preserve"><value>Tylko odliczanie</value></data>
+  <data name="Metronome" xml:space="preserve"><value>Metronom</value></data>
+  <data name="PracticeOutputUnavailable" xml:space="preserve"><value>Odtwarzanie dźwięku podczas ćwiczenia jest niedostępne</value></data>
+  <data name="PreviewNote" xml:space="preserve"><value>Odtwórz od tego miejsca</value></data>
+  <data name="PreviewRange" xml:space="preserve"><value>Odtwórz A–B</value></data>
+  <data name="BatchImportSummary" xml:space="preserve"><value>Dodano: {0} · Już w bibliotece: {1} · Błędy: {2}</value></data>
+  <data name="AutoTempo" xml:space="preserve"><value>Automatyczne tempo</value></data>
+  <data name="AutoTempoHint" xml:space="preserve"><value>Zwiększa prędkość o pięć punktów procentowych po dwóch bezbłędnych powtórzeniach. Ręczna zmiana wyłącza automatyczne tempo.</value></data>
+  <data name="ChordTransitions" xml:space="preserve"><value>Zmiany akordów</value></data>
+  <data name="ChordTransitionsFor" xml:space="preserve"><value>Zmiany akordów · {0}</value></data>
+  <data name="StopNotePreview" xml:space="preserve"><value>Zatrzymaj</value></data>
+  <data name="NotePreviewUnavailable" xml:space="preserve"><value>Nie udało się odtworzyć podglądu. Sprawdź wyjście audio w systemie Windows.</value></data>
+  <data name="InputLatencyCompensation" xml:space="preserve"><value>Kompensacja opóźnienia wejścia, ms</value></data>
+  <data name="MeasureNoiseFloor" xml:space="preserve"><value>Zmierz poziom szumu</value></data>
+  <data name="RecordDiagnosticAudio" xml:space="preserve"><value>Zapisuj diagnostyczne nagrania audio</value></data>
+  <data name="UseBasicPitch" xml:space="preserve"><value>Basic Pitch ONNX w trybie oczekiwania na nutę</value></data>
+  <data name="BasicPitchHint" xml:space="preserve"><value>Główny detektor nut i ataku w trybie oczekiwania na nutę. Gra w tempie i techniki specjalne korzystają z klasycznego rozpoznawania.</value></data>
+  <data name="BasicPitchActive" xml:space="preserve"><value>Basic Pitch ONNX</value></data>
+  <data name="ClassicRecognition" xml:space="preserve"><value>Klasyczne rozpoznawanie</value></data>
+  <data name="LayoutPreviewAudio" xml:space="preserve"><value>Podgląd interfejsu</value></data>
+  <data name="BasicPitchUnavailable" xml:space="preserve"><value>Basic Pitch jest niedostępny. Działa klasyczne rozpoznawanie.</value></data>
+  <data name="DiagnosticAudioHint" xml:space="preserve"><value>Po ćwiczeniu zapisuje lokalnie do 30 sekund niefiltrowanego dźwięku z wybranego wejścia.</value></data>
+  <data name="ApplyNoiseGate" xml:space="preserve"><value>Zastosuj sugerowaną bramkę</value></data>
+  <data name="RemainQuietToMeasure" xml:space="preserve"><value>Zachowaj ciszę przez dwie sekundy.</value></data>
+  <data name="NoiseFloorMeasured" xml:space="preserve"><value>Poziom szumu {0:0.0} dBFS · sugerowana bramka {1} dBFS</value></data>
+  <data name="NoiseMeasurementIncomplete" xml:space="preserve"><value>Pomiar został przerwany. Spróbuj ponownie podczas nasłuchu.</value></data>
+  <data name="NoiseGateApplied" xml:space="preserve"><value>Ustawiono bramkę na {0} dBFS. Wybierz Zapisz, by użyć jej podczas ćwiczeń.</value></data>
+  <data name="WaitingForPluck" xml:space="preserve"><value>Oczekiwanie na kolejny atak</value></data>
+  <data name="SongVersionNumber" xml:space="preserve"><value>Wersja {0}</value></data>
+  <data name="SongAddedAt" xml:space="preserve"><value>Dodano {0}</value></data>
+  <data name="TheTrackContainsNotesOutsideTheTablature" xml:space="preserve"><value>Ścieżka zawiera nuty spoza tabulatury.</value></data>
+  <data name="NoPracticeNotes" xml:space="preserve"><value>Ta ścieżka nie ma nut do ćwiczenia.</value></data>
+  <data name="WhammyBar" xml:space="preserve"><value>ramię tremolo</value></data>
+  <data name="ComplexBend" xml:space="preserve"><value>złożone podciągnięcie</value></data>
+  <data name="BendChordOpening" xml:space="preserve"><value>Akord z podciągnięciem · zagraj razem dźwięki początkowe</value></data>
+  <data name="BendChordOpeningOrPeak" xml:space="preserve"><value>Akord z podciągnięciem · liczy się akord początkowy lub szczyt podciągnięcia</value></data>
+  <data name="BendPitchSequence" xml:space="preserve"><value>Podciągnij o {0} · struna {1}, {2}</value></data>
+  <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>dźwięk poza zakresem rozpoznawania</value></data>
+  <data name="Harmonic" xml:space="preserve"><value>flażolet</value></data>
+  <data name="MutedSingleString" xml:space="preserve"><value>Tłumione uderzenie · dotknij lekko struny {0} i uderz w nią</value></data>
+  <data name="TiedContinuation" xml:space="preserve"><value>kontynuacja nuty po łuku</value></data>
+  <data name="Home" xml:space="preserve"><value>Strona główna</value></data>
+  <data name="Songs" xml:space="preserve"><value>Utwory</value></data>
+  <data name="Chords" xml:space="preserve"><value>Akordy</value></data>
+  <data name="Exercises" xml:space="preserve"><value>Ćwiczenia</value></data>
+  <data name="Search" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="SearchTheLibrary" xml:space="preserve"><value>Szukaj w bibliotece</value></data>
+  <data name="AddGuitarProFile" xml:space="preserve"><value>Dodaj GP3–GP5</value></data>
+  <data name="BuildFingerCoordinationAcrossAllSixStrings" xml:space="preserve"><value>Ćwicz koordynację palców na wszystkich sześciu strunach.</value></data>
+  <data name="OpenExercise" xml:space="preserve"><value>Otwórz ćwiczenie</value></data>
+  <data name="Frets14" xml:space="preserve"><value>Progi 1–4</value></data>
+  <data name="SongsArrow" xml:space="preserve"><value>Utwory →</value></data>
+  <data name="ABuiltInRiffAndYourGuitarProTabs" xml:space="preserve"><value>Wbudowany riff i Twoje tabulatury Guitar Pro</value></data>
+  <data name="ChordReference" xml:space="preserve"><value>Słownik akordów</value></data>
+  <data name="ChordReferenceArrow" xml:space="preserve"><value>Słownik akordów →</value></data>
+  <data name="ChordsPowerChordsAndFingerings" xml:space="preserve"><value>Akordy, power chordy i palcowanie</value></data>
+  <data name="ExercisesArrow" xml:space="preserve"><value>Ćwiczenia →</value></data>
+  <data name="SpiderDrillsScalesAndPentatonics" xml:space="preserve"><value>Pająki, gamy i pentatoniki</value></data>
+  <data name="ChordType" xml:space="preserve"><value>Typ akordu</value></data>
+  <data name="BasicChords" xml:space="preserve"><value>Podstawowe akordy</value></data>
+  <data name="PowerChords" xml:space="preserve"><value>Power chordy</value></data>
+  <data name="Triads" xml:space="preserve"><value>Trójdźwięki</value></data>
+  <data name="SixthAndSeventhChords" xml:space="preserve"><value>Akordy sekstowe i septymowe</value></data>
+  <data name="ExtendedChords" xml:space="preserve"><value>Akordy rozszerzone</value></data>
+  <data name="AllTypes" xml:space="preserve"><value>Wszystkie typy</value></data>
+  <data name="LibraryItems" xml:space="preserve"><value>Pozycje biblioteki</value></data>
+  <data name="FingeringVariation" xml:space="preserve"><value>Wariant palcowania</value></data>
+  <data name="IndexFinger" xml:space="preserve"><value>Palec wskazujący</value></data>
+  <data name="MiddleFinger" xml:space="preserve"><value>Palec środkowy</value></data>
+  <data name="RingFinger" xml:space="preserve"><value>Palec serdeczny</value></data>
+  <data name="LittleFinger" xml:space="preserve"><value>Mały palec</value></data>
+  <data name="OpenMute" xml:space="preserve"><value>○ pusta struna · × tłumiona</value></data>
+  <data name="CouldNotReadTheSavedSongs" xml:space="preserve"><value>Nie udało się odczytać zapisanych utworów.</value></data>
+  <data name="GuitarPractice" xml:space="preserve"><value>Ćwiczenia gitarowe</value></data>
+  <data name="TitleOrArtist" xml:space="preserve"><value>Tytuł lub wykonawca</value></data>
+  <data name="ChordNameOrType" xml:space="preserve"><value>Nazwa lub typ akordu</value></data>
+  <data name="ExerciseNameOrType" xml:space="preserve"><value>Nazwa lub typ ćwiczenia</value></data>
+  <data name="SongsChordsAndExercises" xml:space="preserve"><value>Utwory, akordy i ćwiczenia</value></data>
+  <data name="EnterASongArtistChordOrExercise" xml:space="preserve"><value>Wpisz utwór, wykonawcę, akord lub ćwiczenie.</value></data>
+  <data name="NoResultsFound" xml:space="preserve"><value>Brak wyników.</value></data>
+  <data name="PracticeChord" xml:space="preserve"><value>Ćwicz akord</value></data>
+  <data name="OpenTablature" xml:space="preserve"><value>Otwórz tabulaturę</value></data>
+  <data name="OpenPosition" xml:space="preserve"><value>pozycja otwarta</value></data>
+  <data name="Fret" xml:space="preserve"><value>próg {0}</value></data>
+  <data name="Strings" xml:space="preserve"><value>{0} · {1} · liczba strun: {2}</value></data>
+  <data name="CouldNotOpenTheSavedTablature" xml:space="preserve"><value>Nie udało się otworzyć zapisanej tabulatury.</value></data>
+  <data name="CouldNotAddTheGuitarProTablature" xml:space="preserve"><value>Nie udało się dodać tabulatury Guitar Pro.</value></data>
+  <data name="AddGuitarProTablature" xml:space="preserve"><value>Dodaj tabulaturę Guitar Pro</value></data>
+  <data name="UnknownArtist" xml:space="preserve"><value>Nieznany wykonawca</value></data>
+  <data name="TheSavedTablatureFileIsMissing" xml:space="preserve"><value>Brakuje pliku zapisanej tabulatury.</value></data>
+  <data name="BackLibrary" xml:space="preserve"><value>← Biblioteka</value></data>
+  <data name="BackToTablature" xml:space="preserve"><value>Wróć do tabulatury</value></data>
+  <data name="Tuner" xml:space="preserve"><value>Tuner</value></data>
+  <data name="Settings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="WaitForNote" xml:space="preserve"><value>Czekaj na nutę</value></data>
+  <data name="PlayInTempo" xml:space="preserve"><value>Graj w tempie</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pauza</value></data>
+  <data name="Stop" xml:space="preserve"><value>Zatrzymaj</value></data>
+  <data name="StandardTuning44" xml:space="preserve"><value>Strój standardowy · 4/4</value></data>
+  <data name="MinorArpeggioExercise" xml:space="preserve"><value>Arpeggio e-moll</value></data>
+  <data name="MinorArpeggioDescription" xml:space="preserve"><value>Arpeggio · otwarty akord na sześciu strunach</value></data>
+  <data name="AlternatingBassExercise" xml:space="preserve"><value>C–Am techniką fingerpicking</value></data>
+  <data name="AlternatingBassDescription" xml:space="preserve"><value>Graj kciukiem na przemian na strunach 5 i 4, następnie zagraj struny 3–2–1</value></data>
+  <data name="PracticeOptions" xml:space="preserve"><value>Opcje ćwiczenia</value></data>
+  <data name="PracticeMenu" xml:space="preserve"><value>Akcje</value></data>
+  <data name="CancelDialog" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="PracticeMixer" xml:space="preserve"><value>Głośność odtwarzania</value></data>
+  <data name="SoundSettings" xml:space="preserve"><value>Dźwięk</value></data>
+  <data name="ListenToInput" xml:space="preserve"><value>Nasłuchuj</value></data>
+  <data name="SoundAfterPractice" xml:space="preserve"><value>Ustawienia dźwięku są dostępne po zakończeniu ćwiczenia</value></data>
+  <data name="SoundUnavailableInPreview" xml:space="preserve"><value>Wejście audio jest niedostępne w podglądzie internetowym</value></data>
+  <data name="RepeatAndNavigation" xml:space="preserve"><value>Opcje ćwiczenia i pętla A–B</value></data>
+  <data name="ExitPractice" xml:space="preserve"><value>Zakończ ćwiczenie</value></data>
+  <data name="SkipPracticeNote" xml:space="preserve"><value>Pomiń nutę</value></data>
+  <data name="PracticeExpected" xml:space="preserve"><value>Cel: {0}</value></data>
+  <data name="CheckSound" xml:space="preserve"><value>Sprawdź dźwięk</value></data>
+  <data name="SlowerPractice" xml:space="preserve"><value>Zmniejsz tempo o 5 BPM</value></data>
+  <data name="FasterPractice" xml:space="preserve"><value>Zwiększ tempo o 5 BPM</value></data>
+  <data name="CurrentPracticeRange" xml:space="preserve"><value>Takty {0}–{1}</value></data>
+  <data name="WholePracticeTrack" xml:space="preserve"><value>Cała partia</value></data>
+  <data name="PracticeDeviceChannel" xml:space="preserve"><value>{0} · kanał {1}</value></data>
+  <data name="PracticeInputIdle" xml:space="preserve"><value>Wejście nieaktywne</value></data>
+  <data name="PracticeInputNeedsAttention" xml:space="preserve"><value>Sprawdź wejście</value></data>
+  <data name="HideChordHints" xml:space="preserve"><value>Ukryj diagramy akordów</value></data>
+  <data name="SimplifiedTechniques" xml:space="preserve"><value>Uproszczone techniki</value></data>
+  <data name="SimplifiedTechniquesHint" xml:space="preserve"><value>Graj podciągnięcia bez zmiany wysokości dźwięku i pomijaj flażolety. Takty i rytm zostaną zachowane.</value></data>
+  <data name="SimplifiedTechniquesEmpty" xml:space="preserve"><value>Po pominięciu flażoletów na wybranych strunach nie zostaną żadne nuty do ćwiczenia.</value></data>
+  <data name="HandPositionForChord" xml:space="preserve"><value>Pozycja dłoni · {0}</value></data>
+  <data name="LeftHandFinger" xml:space="preserve"><value>lewa ręka: {0}</value></data>
+  <data name="SuggestedLeftHandFinger" xml:space="preserve"><value>sugerowany palec: {0}</value></data>
+  <data name="SoundCheckOpenString" xml:space="preserve"><value>Zagraj na pustej szóstej strunie ({0}).</value></data>
+  <data name="SoundCheckStart" xml:space="preserve"><value>Włącz nasłuch, aby sprawdzić wejście.</value></data>
+  <data name="SoundCheckChooseInput" xml:space="preserve"><value>Wybierz inne wejście lub podłącz urządzenie i wybierz Odśwież.</value></data>
+  <data name="SoundCheckNoSignal" xml:space="preserve"><value>Brak wyraźnego sygnału. Zagraj strunę i sprawdź kanał.</value></data>
+  <data name="SoundCheckUnclear" xml:space="preserve"><value>Wykryto sygnał. Brak stabilnego dźwięku.</value></data>
+  <data name="SoundCheckMatch" xml:space="preserve"><value>Słychać {0}. Wejście działa.</value></data>
+  <data name="SoundCheckHeard" xml:space="preserve"><value>Słychać {0}. Sprawdź strunę i strój.</value></data>
+  <data name="AllSavedSongs" xml:space="preserve"><value>Wszystkie tabulatury</value></data>
+  <data name="RecentSavedSongs" xml:space="preserve"><value>Ostatnie</value></data>
+  <data name="FavoriteSavedSongs" xml:space="preserve"><value>Ulubione</value></data>
+  <data name="NoFavoriteTabs" xml:space="preserve"><value>Brak ulubionych tabulatur.</value></data>
+  <data name="FilterSavedSongs" xml:space="preserve"><value>Filtruj tabulatury</value></data>
+  <data name="AddFavoriteSong" xml:space="preserve"><value>Dodaj do ulubionych</value></data>
+  <data name="RemoveFavoriteSong" xml:space="preserve"><value>Usuń z ulubionych</value></data>
+  <data name="OpenSongFromBeginning" xml:space="preserve"><value>Otwórz od początku</value></data>
+  <data name="SongTrackNumber" xml:space="preserve"><value>Ścieżka {0}</value></data>
+  <data name="SongPracticedDate" xml:space="preserve"><value>Otwarto {0}</value></data>
+  <data name="SongResumeDetails" xml:space="preserve"><value>{0} · {1}
+Ostatnio otwarto {2}</value></data>
+  <data name="SavePracticeClip" xml:space="preserve"><value>Zapisz fragment ćwiczenia</value></data>
+  <data name="PracticeClipName" xml:space="preserve"><value>Nazwa fragmentu</value></data>
+  <data name="SavedPracticeClips" xml:space="preserve"><value>Zapisane fragmenty</value></data>
+  <data name="OpenPracticeClip" xml:space="preserve"><value>Otwórz fragment</value></data>
+  <data name="PracticeClipSaved" xml:space="preserve"><value>Zapisano fragment „{0}”.</value></data>
+  <data name="CouldNotSaveSongPractice" xml:space="preserve"><value>Nie udało się zapisać stanu ćwiczenia utworu.</value></data>
+  <data name="RepeatWeakRange" xml:space="preserve"><value>Powtórz trudne takty {0}–{1}</value></data>
+  <data name="PracticeStrings" xml:space="preserve"><value>Struny</value></data>
+  <data name="SelectedPracticeStrings" xml:space="preserve"><value>Struny · {0}</value></data>
+  <data name="PracticeStringNumber" xml:space="preserve"><value>Struna {0} · {1}</value></data>
+  <data name="ApplyPracticeStrings" xml:space="preserve"><value>Zastosuj</value></data>
+  <data name="PracticeMixTitle" xml:space="preserve"><value>Głośność ćwiczenia, %</value></data>
+  <data name="ClickVolume" xml:space="preserve"><value>Metronom</value></data>
+  <data name="PartVolume" xml:space="preserve"><value>Wybrana partia</value></data>
+  <data name="BackingVolume" xml:space="preserve"><value>Podkład</value></data>
+  <data name="PlayScoreParts" xml:space="preserve"><value>Odtwarzaj partie z zapisu</value></data>
+  <data name="PlayScorePartsHint" xml:space="preserve"><value>Odtwarzaj zapis w trybie gry w tempie. Użyj słuchawek lub osobnego wejścia gitarowego.</value></data>
+  <data name="MeasureInputLatency" xml:space="preserve"><value>Zmierz opóźnienie</value></data>
+  <data name="LatencyMeasurementHint" xml:space="preserve"><value>Połącz domyślne wyjście z wybranym wejściem kablem lub przez mikrofon.</value></data>
+  <data name="LatencyMeasurementRunning" xml:space="preserve"><value>Odtwarzanie sygnałów testowych…</value></data>
+  <data name="LatencyMeasurementReady" xml:space="preserve"><value>Zmierzono {0} ms. Wybierz Zapisz, aby zastosować.</value></data>
+  <data name="LatencyMeasurementNoReturn" xml:space="preserve"><value>Brak powtarzalnego sygnału testowego. Sprawdź połączenie wyjścia z wejściem.</value></data>
+  <data name="LatencyMeasurementFailed" xml:space="preserve"><value>Błąd urządzenia audio przerwał pomiar.</value></data>
+  <data name="MeasureTimingCounts" xml:space="preserve"><value>Za wcześnie {0} · w tempo {1} · za późno {2}</value></data>
+  <data name="OverfilledMeasuresExtended" xml:space="preserve"><value>Wydłużono takty, aby zachować nuty wykraczające poza ich zapisaną długość ({0}).</value></data>
+  <data name="ShowTabNoteNames" xml:space="preserve"><value>Pokazuj nazwy nut nad tabulaturą</value></data>
+  <data name="FollowRepeats" xml:space="preserve"><value>Uwzględniaj repetycje</value></data>
+  <data name="FollowRepeatsHint" xml:space="preserve"><value>Uwzględniaj repetycje i różne zakończenia z Guitar Pro. Zmiana kolejności resetuje pozycję i pętlę A–B.</value></data>
+  <data name="RepeatImportFailed" xml:space="preserve"><value>Nie udało się rozwinąć repetycji. Dostępne są zapisane takty. {0}</value></data>
+  <data name="GuitarTrack" xml:space="preserve"><value>Ścieżka gitary</value></data>
+  <data name="ChordDiagramLegend" xml:space="preserve"><value>Żółty — wskazujący, fioletowy — środkowy, niebieski — serdeczny, pomarańczowy — mały. ○ — pusta struna, × — tłumiona lub nieużywana.</value></data>
+  <data name="Now" xml:space="preserve"><value>Teraz</value></data>
+  <data name="Next" xml:space="preserve"><value>Następny</value></data>
+  <data name="Tablature" xml:space="preserve"><value>Tabulatura</value></data>
+  <data name="Speed" xml:space="preserve"><value>Prędkość</value></data>
+  <data name="PlaybackTempoBpm" xml:space="preserve"><value>Tempo odtwarzania w BPM</value></data>
+  <data name="ResetOriginalTempo" xml:space="preserve"><value>Przywróć oryginalne tempo</value></data>
+  <data name="Zoom" xml:space="preserve"><value>Powiększenie</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Pomniejsz</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Powiększ</value></data>
+  <data name="SixStringTablature" xml:space="preserve"><value>Tabulatura na sześć strun</value></data>
+  <data name="Measures" xml:space="preserve"><value>Takty</value></data>
+  <data name="GoToMeasure" xml:space="preserve"><value>Przejdź do taktu</value></data>
+  <data name="Restart" xml:space="preserve"><value>Od początku</value></data>
+  <data name="BackMeasure" xml:space="preserve"><value>← Takt</value></data>
+  <data name="PreviousNote" xml:space="preserve"><value>Poprzednia nuta</value></data>
+  <data name="NextNote" xml:space="preserve"><value>Następna nuta</value></data>
+  <data name="DragTheTablatureOrMeasureSliderBackArrowPreviousNextNote" xml:space="preserve"><value>Przeciągnij tabulaturę lub suwak taktów    ·    ← / →  poprzednia / następna nuta</value></data>
+  <data name="GuitarProMeasures" xml:space="preserve"><value>Guitar Pro {0} · liczba taktów: {1}</value></data>
+  <data name="EArrowStandardTuning" xml:space="preserve"><value>{0} · Es → strój standardowy</value></data>
+  <data name="CouldNotSaveTheSettings" xml:space="preserve"><value>Nie udało się zapisać ustawień.</value></data>
+  <data name="Open" xml:space="preserve"><value>pusta struna</value></data>
+  <data name="Fret2" xml:space="preserve"><value>próg {0}</value></data>
+  <data name="StartBentBySkip" xml:space="preserve"><value>Zacznij od podciągnięcia o {0} · pomiń: {1}</value></data>
+  <data name="Skip" xml:space="preserve"><value>{0} · pomiń: {1}</value></data>
+  <data name="SkipInThisMode" xml:space="preserve"><value>Pomiń w tym trybie: {0}</value></data>
+  <data name="MutedStrumPlayTheHighlightedStrings" xml:space="preserve"><value>Tłumione uderzenie · zagraj podświetlone struny</value></data>
+  <data name="OctaveChecksTheLowerNote" xml:space="preserve"><value>Oktawa · sprawdzany jest niższy dźwięk</value></data>
+  <data name="PowerChordPlayTheHighlightedNotes" xml:space="preserve"><value>Power chord · zagraj podświetlone nuty</value></data>
+  <data name="ChordPlayTheHighlightedStrings" xml:space="preserve"><value>Akord · zagraj podświetlone struny</value></data>
+  <data name="TwoNotesPlayThemTogether" xml:space="preserve"><value>Dwie nuty · zagraj je razem</value></data>
+  <data name="BendAndReleaseString" xml:space="preserve"><value>Podciągnij o {0} i opuść · struna {1}, {2}</value></data>
+  <data name="BendUpString" xml:space="preserve"><value>Podciągnij o {0} · struna {1}, {2}</value></data>
+  <data name="HarmonicLightlyTouchStringAboveFret" xml:space="preserve"><value>Flażolet {0} · dotknij lekko struny {1} nad progiem {2}</value></data>
+  <data name="String" xml:space="preserve"><value>{0} · struna {1}, {2}</value></data>
+  <data name="String2" xml:space="preserve"><value>{0}  ·  struna {1}  ·  {2}</value></data>
+  <data name="NoteOfMeasure" xml:space="preserve"><value>Nuta {0} z {1}  ·  takt {2}</value></data>
+  <data name="LastNoteSkippedPracticeFinished" xml:space="preserve"><value>Pominięto ostatnią nutę. Ćwiczenie zakończone.</value></data>
+  <data name="ThisFileIsAlreadyInTheLibraryOpenedTheSavedCopy" xml:space="preserve"><value>Plik jest już w bibliotece. Otwarto zapisaną kopię.</value></data>
+  <data name="InputPlayTheHighlightedNote" xml:space="preserve"><value>Wejście {0} · zagraj podświetloną nutę.</value></data>
+  <data name="CouldNotOpenTheAudioInputCheckSettingsCode0x" xml:space="preserve"><value>Nie udało się otworzyć wejścia audio. Sprawdź ustawienia. Kod 0x{0:X8}.</value></data>
+  <data name="TheAudioStreamWasInterruptedCode0x" xml:space="preserve"><value>Przerwano strumień audio. Kod 0x{0:X8}.</value></data>
+  <data name="ExerciseFinishedPlayedMissed" xml:space="preserve"><value>Ćwiczenie zakończone. Zagrano: {0} · pominięto: {1}.</value></data>
+  <data name="MutedStrum" xml:space="preserve"><value>tłumione uderzenie</value></data>
+  <data name="OctaveFromTheLowerNote" xml:space="preserve"><value>oktawa rozpoznawana po niższym dźwięku</value></data>
+  <data name="PowerChord" xml:space="preserve"><value>power chord</value></data>
+  <data name="Chord" xml:space="preserve"><value>akord</value></data>
+  <data name="TwoNotes" xml:space="preserve"><value>dwie nuty</value></data>
+  <data name="Bend" xml:space="preserve"><value>podciągnięcie</value></data>
+  <data name="AcceptedExerciseFinished" xml:space="preserve"><value>Rozpoznano: {0}. Ćwiczenie zakończone.</value></data>
+  <data name="AcceptedPlayAFreshAttack" xml:space="preserve"><value>Rozpoznano: {0}. Uderz w strunę ponownie.</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Rozpoznano: {0}.</value></data>
+  <data name="HeardTarget" xml:space="preserve"><value>Słychać: {0} · cel: {1}</value></data>
+  <data name="GetReady" xml:space="preserve"><value>Przygotuj się · {0}</value></data>
+  <data name="PlayingInTempoPlayedMissed" xml:space="preserve"><value>Gra w tempie · zagrano: {0} · pominięto: {1}</value></data>
+  <data name="Paused" xml:space="preserve"><value>Wstrzymano.</value></data>
+  <data name="PlayTheHighlightedNoteAgain" xml:space="preserve"><value>Zagraj podświetloną nutę ponownie.</value></data>
+  <data name="PracticeFinished" xml:space="preserve"><value>Ćwiczenie zakończone.</value></data>
+  <data name="CouldNotStopTheAudioSessionCode0x" xml:space="preserve"><value>Nie udało się zakończyć sesji audio. Kod 0x{0:X8}.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Wznów</value></data>
+  <data name="SkipArrow" xml:space="preserve"><value>Pomiń →</value></data>
+  <data name="WindowsHasNoDefaultAudioInput" xml:space="preserve"><value>Windows nie ma domyślnego wejścia audio.</value></data>
+  <data name="TheSavedAudioInputIsUnavailableChooseAnInputInSettings" xml:space="preserve"><value>Zapisane wejście audio jest niedostępne.</value></data>
+  <data name="SettingsNoteriff" xml:space="preserve"><value>Ustawienia — Noteriff</value></data>
+  <data name="Tuning" xml:space="preserve"><value>Strojenie</value></data>
+  <data name="PlayEStandardPartsInStandardTuning" xml:space="preserve"><value>Graj partie w stroju Es standard w stroju standardowym</value></data>
+  <data name="AudioInput" xml:space="preserve"><value>Wejście audio</value></data>
+  <data name="WasapiDevice" xml:space="preserve"><value>Urządzenie WASAPI</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Channel" xml:space="preserve"><value>Kanał</value></data>
+  <data name="StartListening" xml:space="preserve"><value>Włącz nasłuch</value></data>
+  <data name="StringToTune" xml:space="preserve"><value>Struna do nastrojenia</value></data>
+  <data name="NoiseGateDbfs" xml:space="preserve"><value>Bramka szumów, dBFS</value></data>
+  <data name="NoiseGate" xml:space="preserve"><value>Bramka szumów</value></data>
+  <data name="MinimumConfidence" xml:space="preserve"><value>Minimalna pewność, %</value></data>
+  <data name="MinimumConfidence2" xml:space="preserve"><value>Minimalna pewność</value></data>
+  <data name="PitchToleranceCents" xml:space="preserve"><value>Tolerancja wysokości dźwięku, centy</value></data>
+  <data name="PitchTolerance" xml:space="preserve"><value>Tolerancja wysokości dźwięku</value></data>
+  <data name="SignalLevelRms" xml:space="preserve"><value>Poziom sygnału (RMS)</value></data>
+  <data name="SignalLevel" xml:space="preserve"><value>Poziom sygnału</value></data>
+  <data name="Note" xml:space="preserve"><value>Nuta —</value></data>
+  <data name="FrequencyDeviationConfidence" xml:space="preserve"><value>Częstotliwość —    Odchylenie —    Pewność —</value></data>
+  <data name="Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="SystemDefaultAudioInput" xml:space="preserve"><value>Domyślne wejście audio systemu</value></data>
+  <data name="String3" xml:space="preserve"><value>Struna {0} · {1}</value></data>
+  <data name="TunerNoteriff" xml:space="preserve"><value>Tuner — Noteriff</value></data>
+  <data name="StandardTuning" xml:space="preserve"><value>Strój standardowy</value></data>
+  <data name="TrackTuning" xml:space="preserve"><value>Strój ścieżki · {0}</value></data>
+  <data name="PracticeTuning" xml:space="preserve"><value>Strój do ćwiczeń · {0}</value></data>
+  <data name="SavedAudioInputUnavailable" xml:space="preserve"><value>Zapisane wejście audio jest niedostępne</value></data>
+  <data name="CouldNotListTheAudioInputs" xml:space="preserve"><value>Nie udało się pobrać listy wejść audio.</value></data>
+  <data name="HzChannels" xml:space="preserve"><value>{0} Hz · liczba kanałów: {1}</value></data>
+  <data name="Input" xml:space="preserve"><value>Wejście · {0}</value></data>
+  <data name="CouldNotReadTheSelectedAudioInputFormat" xml:space="preserve"><value>Nie udało się odczytać formatu wybranego wejścia audio.</value></data>
+  <data name="ListeningPlayOneNote" xml:space="preserve"><value>Nasłuch włączony. Zagraj jedną nutę.</value></data>
+  <data name="CouldNotStartListening" xml:space="preserve"><value>Nie udało się włączyć nasłuchu.</value></data>
+  <data name="TheAudioStreamWasInterruptedCheckTheDeviceOrRefreshTheList" xml:space="preserve"><value>Przerwano strumień audio. Sprawdź urządzenie lub odśwież listę.</value></data>
+  <data name="Dbfs" xml:space="preserve"><value>{0:0.0} dBFS</value></data>
+  <data name="Note2" xml:space="preserve"><value>Nuta {0}</value></data>
+  <data name="HzCentsConfidence" xml:space="preserve"><value>{0:0.00} Hz    {1:+0.0;-0.0;0.0} centa    Pewność {2:P0}</value></data>
+  <data name="StartListening2" xml:space="preserve"><value>Włącz nasłuch</value></data>
+  <data name="PlayOpenString" xml:space="preserve"><value>Zagraj na pustej strunie {0}</value></data>
+  <data name="HeardCheckThatYouArePlayingString" xml:space="preserve"><value>Słychać {0} · sprawdź, czy grasz na strunie {1}</value></data>
+  <data name="TightenTheString" xml:space="preserve"><value>Naciągnij strunę</value></data>
+  <data name="LoosenTheString" xml:space="preserve"><value>Poluzuj strunę</value></data>
+  <data name="StringInTune" xml:space="preserve"><value>Struna nastrojona</value></data>
+  <data name="Cents" xml:space="preserve"><value>{0:+0.0;-0.0;0.0} centa · {1}</value></data>
+  <data name="ListeningStopped" xml:space="preserve"><value>Nasłuch zatrzymany.</value></data>
+  <data name="CouldNotStopTheAudioSession" xml:space="preserve"><value>Nie udało się zakończyć sesji audio.</value></data>
+  <data name="Stop2" xml:space="preserve"><value>Zatrzymaj</value></data>
+  <data name="Code0x" xml:space="preserve"><value>{0} Kod 0x{1:X8}.</value></data>
+  <data name="Tone" xml:space="preserve"><value>{0} tonu</value></data>
+  <data name="Tone2" xml:space="preserve"><value>{0} tonu</value></data>
+  <data name="Thumb" xml:space="preserve"><value>Kciuk</value></data>
+  <data name="InterfaceLanguage" xml:space="preserve"><value>Język interfejsu</value></data>
+  <data name="PowerChord2" xml:space="preserve"><value>Power chord</value></data>
+  <data name="Major" xml:space="preserve"><value>Durowy</value></data>
+  <data name="Minor" xml:space="preserve"><value>Molowy</value></data>
+  <data name="Diminished" xml:space="preserve"><value>Zmniejszony</value></data>
+  <data name="Augmented" xml:space="preserve"><value>Zwiększony</value></data>
+  <data name="SuspendedSecond" xml:space="preserve"><value>Z zawieszoną sekundą</value></data>
+  <data name="SuspendedFourth" xml:space="preserve"><value>Z zawieszoną kwartą</value></data>
+  <data name="MajorSixth" xml:space="preserve"><value>Durowy sekstowy</value></data>
+  <data name="MinorSixth" xml:space="preserve"><value>Molowy sekstowy</value></data>
+  <data name="DominantSeventh" xml:space="preserve"><value>Dominantowy septymowy</value></data>
+  <data name="MajorSeventh" xml:space="preserve"><value>Durowy z septymą wielką</value></data>
+  <data name="MinorSeventh" xml:space="preserve"><value>Molowy septymowy</value></data>
+  <data name="MinorMajorSeventh" xml:space="preserve"><value>Molowy z septymą wielką</value></data>
+  <data name="DiminishedSeventh" xml:space="preserve"><value>Zmniejszony septymowy</value></data>
+  <data name="HalfDiminishedSeventh" xml:space="preserve"><value>Półzmniejszony septymowy</value></data>
+  <data name="SuspendedFourthSeventh" xml:space="preserve"><value>Septymowy z zawieszoną kwartą</value></data>
+  <data name="DominantSeventhFlatFive" xml:space="preserve"><value>Dominantowy septymowy z obniżoną kwintą</value></data>
+  <data name="DominantSeventhSharpFive" xml:space="preserve"><value>Dominantowy septymowy z podwyższoną kwintą</value></data>
+  <data name="MajorAddNinth" xml:space="preserve"><value>Durowy z dodaną noną</value></data>
+  <data name="MinorAddNinth" xml:space="preserve"><value>Molowy z dodaną noną</value></data>
+  <data name="MajorSixthNinth" xml:space="preserve"><value>Durowy z sekstą i noną</value></data>
+  <data name="DominantNinth" xml:space="preserve"><value>Dominantowy nonowy</value></data>
+  <data name="MajorNinth" xml:space="preserve"><value>Durowy nonowy</value></data>
+  <data name="MinorNinth" xml:space="preserve"><value>Molowy nonowy</value></data>
+  <data name="DominantSeventhFlatNinth" xml:space="preserve"><value>Dominantowy septymowy z obniżoną noną</value></data>
+  <data name="DominantSeventhSharpNinth" xml:space="preserve"><value>Dominantowy septymowy z podwyższoną noną</value></data>
+  <data name="DominantEleventh" xml:space="preserve"><value>Dominantowy undecymowy</value></data>
+  <data name="MinorEleventh" xml:space="preserve"><value>Molowy undecymowy</value></data>
+  <data name="DominantThirteenth" xml:space="preserve"><value>Dominantowy tercdecymowy</value></data>
+  <data name="MajorThirteenth" xml:space="preserve"><value>Durowy tercdecymowy</value></data>
+  <data name="MinorThirteenth" xml:space="preserve"><value>Molowy tercdecymowy</value></data>
+  <data name="RepeatMeasures" xml:space="preserve"><value>Powtarzaj takty</value></data>
+  <data name="FirstLoopMeasure" xml:space="preserve"><value>Pierwszy takt pętli</value></data>
+  <data name="LastLoopMeasure" xml:space="preserve"><value>Ostatni takt pętli</value></data>
+  <data name="InvalidLoopRange" xml:space="preserve"><value>Wybierz zakres A–B z nutami do ćwiczenia. Pierwszy takt nie może wypadać po ostatnim.</value></data>
+  <data name="LoopRestarted" xml:space="preserve"><value>Powtórzenie od początku fragmentu. Zagraj podświetloną nutę.</value></data>
+  <data name="PracticeSummaryTitle" xml:space="preserve"><value>Podsumowanie ćwiczenia</value></data>
+  <data name="CompletedPracticePass" xml:space="preserve"><value>Przebieg {0} · {1}</value></data>
+  <data name="PartialPracticePass" xml:space="preserve"><value>Niepełny przebieg {0} · {1}</value></data>
+  <data name="SummaryMeasure" xml:space="preserve"><value>Takt</value></data>
+  <data name="SummaryAccepted" xml:space="preserve"><value>Zagrane</value></data>
+  <data name="SummaryMissed" xml:space="preserve"><value>Pominięte</value></data>
+  <data name="SummaryUnsupported" xml:space="preserve"><value>Nieobsługiwane</value></data>
+  <data name="SummaryAudioGap" xml:space="preserve"><value>Przerwa w sygnale audio</value></data>
+  <data name="RepeatSelectedMeasure" xml:space="preserve"><value>Zapętl takt {0}</value></data>
+  <data name="RepeatSelectedRange" xml:space="preserve"><value>Zapętl takty {0}–{1}</value></data>
+  <data name="CloseSummary" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="LibraryTitle" xml:space="preserve"><value>Biblioteka</value></data>
+  <data name="MyTabs" xml:space="preserve"><value>Moje tabulatury</value></data>
+  <data name="AddTabs" xml:space="preserve"><value>Dodaj tabulatury</value></data>
+  <data name="StartPractice" xml:space="preserve"><value>Start</value></data>
+  <data name="PracticeMode" xml:space="preserve"><value>Tryb ćwiczenia</value></data>
+  <data name="ChooseAnotherInput" xml:space="preserve"><value>Wybierz inne wejście</value></data>
+  <data name="AdvancedRecognition" xml:space="preserve"><value>Zaawansowane ustawienia rozpoznawania</value></data>
+  <data name="SearchAllLibrary" xml:space="preserve"><value>Utwory, akordy i ćwiczenia</value></data>
+  <data name="SetLoopStartHere" xml:space="preserve"><value>Ustaw A na bieżący takt</value></data>
+  <data name="SetLoopEndHere" xml:space="preserve"><value>Ustaw B na bieżący takt</value></data>
+  <data name="PracticeInputOpenFailed" xml:space="preserve"><value>Nie udało się otworzyć wejścia audio. Kod 0x{0:X8}.</value></data>
+  <data name="LoopStartLabel" xml:space="preserve"><value>A · Pierwszy takt</value></data>
+  <data name="LoopEndLabel" xml:space="preserve"><value>B · Ostatni takt</value></data>
+  <data name="UseCurrentMeasure" xml:space="preserve"><value>Bieżący</value></data>
+  <data name="PracticeStringsHint" xml:space="preserve"><value>Wybierz struny do ćwiczenia. Nuty na wyłączonych strunach są pomijane.</value></data>
+  <data name="NotePosition" xml:space="preserve"><value>Nuta {0}/{1}</value></data>
+  <data name="ChordVoicingDetails" xml:space="preserve"><value>{0} · strun: {1}</value></data>
+  <data name="BrowserMicrophone" xml:space="preserve"><value>Mikrofon przeglądarki</value></data>
+  <data name="BrowserMicrophoneUnavailable" xml:space="preserve"><value>Nie udało się podłączyć mikrofonu. Sprawdź uprawnienia w przeglądarce.</value></data>
+  <data name="BrowserMicrophoneNeedsHttps" xml:space="preserve"><value>Otwórz podgląd przez HTTPS, aby użyć mikrofonu na telefonie.</value></data>
+  <data name="ReferencePlaybackUnavailable" xml:space="preserve"><value>Nie udało się odtworzyć nut. Sprawdź głośność urządzenia.</value></data>
+  <data name="RotateDevice" xml:space="preserve"><value>Obróć urządzenie do pozycji poziomej.</value></data>
+  <data name="SystemMicrophone" xml:space="preserve"><value>Mikrofon systemowy</value></data>
+  <data name="SystemMicrophoneUnavailable" xml:space="preserve"><value>Mikrofon jest niedostępny. Sprawdź uprawnienia Noteriff w ustawieniach urządzenia.</value></data>
+  <data name="ExistingTab" xml:space="preserve"><value>Tabulatura w bibliotece</value></data>
+  <data name="UpdateExistingTab" xml:space="preserve"><value>Zaktualizuj istniejącą</value></data>
+  <data name="CreateTabCopy" xml:space="preserve"><value>Utwórz kopię</value></data>
+  <data name="ExistingTabFound" xml:space="preserve"><value>Plik „{0}” jest już w bibliotece</value></data>
+  <data name="UpdateTabWarning" xml:space="preserve"><value>Aktualizacja zachowa oznaczenie jako ulubione oraz usunie zapisaną pozycję ćwiczenia i fragmenty A/B.</value></data>
+  <data name="DeleteFromLibrary" xml:space="preserve"><value>Usuń z biblioteki</value></data>
+  <data name="DeleteTabs" xml:space="preserve"><value>Usuń</value></data>
+  <data name="ConfirmDeleteTabCount" xml:space="preserve"><value>Usunąć wybrane tabulatury z biblioteki? Wybrano: {0}.</value></data>
+  <data name="DeclineDeleteTabs" xml:space="preserve"><value>Nie</value></data>
+  <data name="ConfirmDeleteTabs" xml:space="preserve"><value>Tak</value></data>
+  <data name="CouldNotDeleteTabs" xml:space="preserve"><value>Nie udało się usunąć tabulatur. Liczba: {0}.</value></data>
+  <data name="NoSavedTabsToDelete" xml:space="preserve"><value>W bibliotece nie ma jeszcze zaimportowanych tabulatur.</value></data>
+  <data name="UpdatedTabCount" xml:space="preserve"><value>Zaktualizowano: {0}.</value></data>
+  <data name="ListenShort" xml:space="preserve"><value>Posłuchaj</value></data>
+  <data name="PreparingReferenceAudio" xml:space="preserve"><value>Przygotowywanie dźwięku gitary…</value></data>
+</root>

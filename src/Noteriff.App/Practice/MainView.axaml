@@ -1,0 +1,324 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:loc="using:Noteriff.App.Localization"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Noteriff.App.Tablature"
+        xmlns:practice="using:Noteriff.App.Practice"
+        xmlns:library="using:Noteriff.App.Library"
+        x:Class="Noteriff.App.Practice.MainView"
+        Background="#0D1117" Foreground="#E7EDF5"
+        FontSize="15" FontWeight="Medium">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="#A9B6C7" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Background" Value="#202A35" />
+            <Setter Property="BorderBrush" Value="#384758" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1A222C" />
+            <Setter Property="BorderBrush" Value="#2C3745" />
+            <Setter Property="Foreground" Value="#78889A" />
+        </Style>
+        <Style Selector="Button.advance">
+            <Setter Property="Background" Value="#73E6BA" />
+            <Setter Property="BorderBrush" Value="#73E6BA" />
+            <Setter Property="Foreground" Value="#092A21" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.advance:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#A0F4D3" />
+            <Setter Property="Foreground" Value="#092A21" />
+        </Style>
+        <Style Selector="Button.advance:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#53C89F" />
+            <Setter Property="Foreground" Value="#092A21" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <library:LibraryView x:Name="LibraryPage" />
+        <Grid x:Name="PracticePage" IsVisible="False" MaxWidth="1640" Margin="8"
+            RowDefinitions="Auto,*,Auto" RowSpacing="4">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+                <Button x:Name="HomeButton" MinWidth="44" Click="HomeClicked"
+                    AutomationProperties.Name="{loc:Translate Key=BackLibrary}" ToolTip.Tip="{loc:Translate Key=BackLibrary}">
+                    <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconBack}" />
+                </Button>
+                <Grid Grid.Column="1" x:Name="TrackHeading" ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock x:Name="ExerciseTitle" FontSize="18" FontWeight="SemiBold"
+                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding #ExerciseTitle.Text}" />
+                    <Button Grid.Column="1" x:Name="TrackButton" MinWidth="44" Padding="8,4" IsVisible="False"
+                        HorizontalAlignment="Left" HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="{loc:Translate Key=GuitarTrack}"
+                        ToolTip.Tip="{Binding #TrackButtonLabel.Text}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBlock x:Name="TrackButtonLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="▾" VerticalAlignment="Center" />
+                        </Grid>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ScrollViewer x:Name="TrackOptionsScroll" Width="320" MaxHeight="240"
+                                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="TrackOptions" Spacing="4">
+                                        <StackPanel.Styles>
+                                            <Style Selector="Button">
+                                                <Setter Property="MinHeight" Value="52" />
+                                                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            </Style>
+                                            <Style Selector="Button.current-track /template/ ContentPresenter#PART_ContentPresenter">
+                                                <Setter Property="Background" Value="#263D34" />
+                                                <Setter Property="BorderBrush" Value="#73E6BA" />
+                                            </Style>
+                                        </StackPanel.Styles>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+                <Button Grid.Column="2" x:Name="PreviewButton" Width="44" Padding="0" Click="PreviewClicked">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock x:Name="PreviewIcon" Classes="bootstrap-icon" Text="{StaticResource IconHeadphones}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="PreviewCaption" IsVisible="False" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Grid.Column="3" x:Name="PracticeTransport" Orientation="Horizontal" Spacing="6">
+                    <ComboBox x:Name="PracticeModePicker" SelectedIndex="0" Width="148" MinHeight="44"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.Name="{loc:Translate Key=PracticeMode}">
+                        <ComboBoxItem Content="{loc:Translate Key=WaitForNote, AsContent=True}" />
+                        <ComboBoxItem Content="{loc:Translate Key=PlayInTempo, AsContent=True}" />
+                    </ComboBox>
+                    <Button x:Name="PracticeButton" Classes="advance" Width="44" Padding="0" Click="PracticeClicked">
+                        <TextBlock x:Name="PracticeIcon" Classes="bootstrap-icon" Text="{StaticResource IconPlay}" />
+                    </Button>
+                </StackPanel>
+                <Button Grid.Column="4" x:Name="PracticeOptionsButton" Content="{loc:Translate Key=PracticeMenu}"
+                    AutomationProperties.Name="{loc:Translate Key=PracticeOptions}">
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight" OverlayDismissEventPassThrough="True">
+                            <ScrollViewer x:Name="PracticeControlsScroll" Width="400" MaxHeight="260"
+                                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="6">
+                                    <StackPanel.Styles>
+                                        <Style Selector="ComboBox">
+                                            <Setter Property="MinHeight" Value="44" />
+                                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        </Style>
+                                        <Style Selector="CheckBox">
+                                            <Setter Property="MinHeight" Value="44" />
+                                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        </Style>
+                                        <Style Selector="NumericUpDown">
+                                            <Setter Property="MinHeight" Value="44" />
+                                        </Style>
+                                        <Style Selector="Button.icon-action">
+                                            <Setter Property="Width" Value="44" />
+                                            <Setter Property="Padding" Value="0" />
+                                        </Style>
+                                    </StackPanel.Styles>
+                                    <WrapPanel x:Name="PracticeActions" HorizontalAlignment="Right" ItemSpacing="6" LineSpacing="6">
+                                        <Button x:Name="ResumeMenuButton" Classes="icon-action advance" IsVisible="False"
+                                            AutomationProperties.Name="{loc:Translate Key=Resume}" ToolTip.Tip="{loc:Translate Key=Resume}" Click="PracticeClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPlay}" />
+                                        </Button>
+                                        <Button x:Name="RestartButton" Classes="icon-action" AutomationProperties.Name="{loc:Translate Key=Restart}"
+                                            ToolTip.Tip="{loc:Translate Key=Restart}" Click="RestartClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconRestart}" />
+                                        </Button>
+                                        <Button x:Name="PreviousButton" Classes="icon-action" AutomationProperties.Name="{loc:Translate Key=PreviousNote}"
+                                            ToolTip.Tip="{loc:Translate Key=PreviousNote}" Click="PreviousClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPrevious}" />
+                                        </Button>
+                                        <Button x:Name="NextButton" Classes="icon-action" Click="NextClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconNext}" />
+                                        </Button>
+                                        <Button x:Name="ExitPracticeButton" Classes="icon-action" IsVisible="False"
+                                            AutomationProperties.Name="{loc:Translate Key=ExitPractice}" ToolTip.Tip="{loc:Translate Key=ExitPractice}" Click="ExitPracticeClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconStop}" />
+                                        </Button>
+                                    </WrapPanel>
+                                    <WrapPanel x:Name="PreviewControls" IsVisible="{Binding #PreviewRangeButton.IsVisible}" ItemSpacing="6" LineSpacing="6">
+                                        <Button x:Name="PreviewRangeButton" IsVisible="False" Click="PreviewRangeClicked" />
+                                    </WrapPanel>
+                                    <ScrollViewer x:Name="SectionStrip" IsVisible="False"
+                                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                        <StackPanel x:Name="SectionBar" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6" />
+                                    </ScrollViewer>
+                                    <Grid x:Name="SpeedControls" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                                        <Button x:Name="SlowerButton" Classes="icon-action" Content="−5" Click="SpeedStepClicked" Tag="-5"
+                                            AutomationProperties.Name="{loc:Translate Key=SlowerPractice}" />
+                                        <Slider Grid.Column="1" x:Name="SpeedSlider" Minimum="36" Maximum="144" Value="120"
+                                            TickFrequency="1" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{loc:Translate Key=PlaybackTempoBpm}" />
+                                        <Button Grid.Column="2" x:Name="FasterButton" Classes="icon-action" Content="+5" Click="SpeedStepClicked" Tag="5"
+                                            AutomationProperties.Name="{loc:Translate Key=FasterPractice}" />
+                                        <TextBlock Grid.Column="3" x:Name="SpeedValue" VerticalAlignment="Center" />
+                                        <Button Grid.Column="4" x:Name="ResetTempoButton" Classes="icon-action" Click="ResetTempoClicked"
+                                            AutomationProperties.Name="{loc:Translate Key=ResetOriginalTempo}" ToolTip.Tip="{loc:Translate Key=ResetOriginalTempo}">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconRestart}" />
+                                        </Button>
+                                    </Grid>
+                                    <StackPanel x:Name="LoopControls" Spacing="6">
+                                        <CheckBox x:Name="LoopEnabled" Content="{loc:Translate Key=RepeatMeasures}" />
+                                        <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{loc:Translate Key=LoopStartLabel}" Classes="secondary" />
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <NumericUpDown x:Name="LoopStart" Minimum="1" Maximum="1" Value="1" FormatString="0"
+                                                        Width="64" TextAlignment="Center" VerticalContentAlignment="Center"
+                                                        ShowButtonSpinner="False" ParsingNumberStyle="Integer"
+                                                        AutomationProperties.Name="{loc:Translate Key=FirstLoopMeasure}" />
+                                                    <Button Content="{loc:Translate Key=UseCurrentMeasure}" Padding="9,5" Click="SetLoopStartHere"
+                                                        AutomationProperties.Name="{loc:Translate Key=SetLoopStartHere}"
+                                                        ToolTip.Tip="{loc:Translate Key=SetLoopStartHere}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{loc:Translate Key=LoopEndLabel}" Classes="secondary" />
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <NumericUpDown x:Name="LoopEnd" Minimum="1" Maximum="1" Value="1" FormatString="0"
+                                                        Width="64" TextAlignment="Center" VerticalContentAlignment="Center"
+                                                        ShowButtonSpinner="False" ParsingNumberStyle="Integer"
+                                                        AutomationProperties.Name="{loc:Translate Key=LastLoopMeasure}" />
+                                                    <Button Content="{loc:Translate Key=UseCurrentMeasure}" Padding="9,5" Click="SetLoopEndHere"
+                                                        AutomationProperties.Name="{loc:Translate Key=SetLoopEndHere}"
+                                                        ToolTip.Tip="{loc:Translate Key=SetLoopEndHere}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button x:Name="ChordDrillButton" IsVisible="False"
+                                                Content="{loc:Translate Key=ChordTransitions}" Click="ChordDrillClicked" />
+                                            <Button x:Name="SaveClipButton" IsVisible="False" Content="{loc:Translate Key=SavePracticeClip}"
+                                                Click="SaveClipClicked" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <ComboBox x:Name="MetronomePicker" SelectedIndex="0" Width="170"
+                                            AutomationProperties.Name="{loc:Translate Key=Metronome}">
+                                            <ComboBoxItem Content="{loc:Translate Key=SilentPractice, AsContent=True}" />
+                                            <ComboBoxItem Content="{loc:Translate Key=AudibleCountIn, AsContent=True}" />
+                                            <ComboBoxItem Content="{loc:Translate Key=Metronome, AsContent=True}" />
+                                        </ComboBox>
+                                        <CheckBox x:Name="PlayScoreParts" IsVisible="False" Content="{loc:Translate Key=PlayScoreParts}"
+                                            ToolTip.Tip="{loc:Translate Key=PlayScorePartsHint}" />
+                                        <CheckBox x:Name="AutoTempoEnabled" IsVisible="False" Content="{loc:Translate Key=AutoTempo}"
+                                            ToolTip.Tip="{loc:Translate Key=AutoTempoHint}" />
+                                        <CheckBox x:Name="FollowRepeats" Content="{loc:Translate Key=FollowRepeats}" IsVisible="False"
+                                            ToolTip.Tip="{loc:Translate Key=FollowRepeatsHint}" IsCheckedChanged="RepeatsChanged" />
+                                        <CheckBox x:Name="SimplifiedTechniques" IsVisible="False" Content="{loc:Translate Key=SimplifiedTechniques}"
+                                            ToolTip.Tip="{loc:Translate Key=SimplifiedTechniquesHint}" Click="SimplifiedTechniquesClicked" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="ImportStatus" TextWrapping="Wrap" Classes="secondary" IsVisible="False" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button x:Name="ZoomOutButton" Classes="icon-action" AutomationProperties.Name="{loc:Translate Key=ZoomOut}"
+                                            ToolTip.Tip="{loc:Translate Key=ZoomOut}" Click="ZoomOutClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconMinus}" />
+                                        </Button>
+                                        <TextBlock x:Name="ZoomValue" MinWidth="44" TextAlignment="Center" Classes="secondary" VerticalAlignment="Center" />
+                                        <Button x:Name="ZoomInButton" Classes="icon-action" AutomationProperties.Name="{loc:Translate Key=ZoomIn}"
+                                            ToolTip.Tip="{loc:Translate Key=ZoomIn}" Click="ZoomInClicked">
+                                            <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconPlus}" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Grid.Column="5" x:Name="PracticeSettingsButton" MinWidth="44" Padding="0"
+                    AutomationProperties.Name="{loc:Translate Key=Settings}" ToolTip.Tip="{loc:Translate Key=Settings}" Click="SettingsClicked">
+                    <TextBlock Classes="bootstrap-icon" Text="{StaticResource IconSettings}" />
+                </Button>
+            </Grid>
+            <Border Grid.Row="1" x:Name="TablatureArea" Background="#111922" BorderBrush="#334153" BorderThickness="1"
+                CornerRadius="12" ClipToBounds="True">
+                <Panel>
+                    <controls:TablatureView x:Name="TabView"
+                        ClipToBounds="True" AutomationProperties.Name="{loc:Translate Key=SixStringTablature}" Tapped="TabTapped" />
+                    <StackPanel x:Name="ChordHintsPanel" IsVisible="False" Spacing="4" HorizontalAlignment="Left"
+                        VerticalAlignment="Top" IsHitTestVisible="False">
+                        <Border x:Name="ChordCard" IsVisible="False" Background="#131B23" BorderBrush="#4B776E"
+                            BorderThickness="1" CornerRadius="8" Padding="5,2,5,0">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <TextBlock x:Name="ChordName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Translate Key=Now}" Classes="secondary" VerticalAlignment="Center" />
+                                </Grid>
+                                <controls:ChordDiagram x:Name="ChordFingering" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="NextChordCard" IsVisible="False" Background="#131B23" BorderBrush="#334153"
+                            BorderThickness="1" CornerRadius="8" Padding="5,2,5,0">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <TextBlock x:Name="NextChordName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Translate Key=Next}" Classes="secondary" VerticalAlignment="Center" />
+                                </Grid>
+                                <controls:ChordDiagram x:Name="NextChordFingering" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Panel>
+            </Border>
+
+            <Grid Grid.Row="2" x:Name="PracticeFooter" RowDefinitions="44,44" ColumnDefinitions="*,0" RowSpacing="4">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Margin="4,0">
+                    <TextBlock Text="{loc:Translate Key=Measures}" Classes="secondary" VerticalAlignment="Center" />
+                    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                        <practice:MeasureSlider x:Name="SongPosition" Minimum="1" Value="1" Maximum="2"
+                            TickFrequency="1" IsSnapToTickEnabled="True"
+                            AutomationProperties.Name="{loc:Translate Key=GoToMeasure}" />
+                        <practice:LoopRangeBar Grid.Row="1" x:Name="LoopRange" Height="20" IsVisible="False" />
+                    </Grid>
+                    <TextBlock Grid.Column="2" x:Name="SongPositionText" MinWidth="68" TextAlignment="Right"
+                        Classes="secondary" VerticalAlignment="Center" />
+                    <Button Grid.Column="3" x:Name="TempoSpeedButton" IsVisible="False" Click="OpenPracticeMenuClicked"
+                        AutomationProperties.Name="{loc:Translate Key=Speed}" ToolTip.Tip="{Binding #SpeedValue.Text}" />
+                </Grid>
+
+                <Grid Grid.Row="1" x:Name="RecognitionFooter" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="4,0">
+                    <Grid RowDefinitions="22,22">
+                        <Grid x:Name="NoteStatusRow" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock x:Name="CurrentNote" Foreground="#73E6BA" FontWeight="SemiBold"
+                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" x:Name="PracticeStatus" Classes="secondary" TextTrimming="CharacterEllipsis"
+                                VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" IsVisible="False" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock x:Name="PracticeHeardPitch" Classes="secondary" MaxWidth="136"
+                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" x:Name="PracticeEngine" Classes="secondary" IsVisible="False" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="2" x:Name="PracticeInputLevel" Minimum="-90" Maximum="0" Value="-90" MinWidth="0" Width="46" Height="4"
+                                VerticalAlignment="Center" AutomationProperties.Name="{loc:Translate Key=SignalLevel}" />
+                            <TextBlock Grid.Column="3" x:Name="PracticeAttackPrompt" Text="{loc:Translate Key=WaitingForPluck}"
+                                Classes="secondary" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="False" />
+                            <TextBlock Grid.Column="4" x:Name="PositionText" Classes="secondary" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                    <Button Grid.Column="1" x:Name="AudioRecoveryButton" IsVisible="False"
+                        Content="{loc:Translate Key=ChooseAnotherInput}" Click="AudioSettingsClicked" />
+                </Grid>
+            </Grid>
+        </Grid>
+        <Border x:Name="BrowserSettingsOverlay" IsVisible="False" Background="#B0000000"
+            ClipToBounds="True" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Background="#151B23" BorderBrush="#334153" BorderThickness="1" CornerRadius="8"
+                ClipToBounds="True" Margin="8" MaxWidth="590" MaxHeight="680">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock x:Name="BrowserSettingsTitle" Margin="12,8,12,2" FontSize="18"
+                        FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <ContentControl Grid.Row="1" x:Name="BrowserSettingsContent"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                </Grid>
+            </Border>
+        </Border>
+    </Panel>
+</UserControl>

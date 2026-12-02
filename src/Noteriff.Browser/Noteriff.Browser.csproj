@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+    <PropertyGroup>
+        <TargetFramework>net10.0-browser</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <PublishTrimmed>false</PublishTrimmed>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <WasmIcuDataFileName>icudt_no_CJK.dat</WasmIcuDataFileName>
+        <!-- The browser uses the shared controls in the desktop assembly. -->
+        <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Noteriff.App/Noteriff.App.csproj" />
+        <PackageReference Include="Avalonia.Browser" Version="12.1.6" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
+    </ItemGroup>
+    <Target Name="RegisterReferenceSoundFont" BeforeTargets="ResolveProjectStaticWebAssets"
+        DependsOnTargets="ResolveStaticWebAssetsConfiguration">
+        <PropertyGroup>
+            <_ReferenceAudioRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../Noteriff.App/Audio'))</_ReferenceAudioRoot>
+        </PropertyGroup>
+        <ItemGroup>
+            <_SoundFontFile Include="$(_ReferenceAudioRoot)/GeneralUser-GS.sf2" RelativePath="GeneralUser-GS.sf2" />
+            <_SoundFontFile Include="$(_ReferenceAudioRoot)/GeneralUser-GS.LICENSE" RelativePath="GeneralUser-GS.LICENSE" />
+        </ItemGroup>
+        <DefineStaticWebAssets CandidateAssets="@(_SoundFontFile)" SourceId="$(PackageId)"
+            SourceType="Computed" ContentRoot="$(_ReferenceAudioRoot)" BasePath="$(StaticWebAssetBasePath)"
+            AssetKind="All" AssetMode="All" AssetRole="Primary"
+            CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest">
+            <Output TaskParameter="Assets" ItemName="_SoundFontStaticAsset" />
+            <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+        </DefineStaticWebAssets>
+        <DefineStaticWebAssetEndpoints CandidateAssets="@(_SoundFontStaticAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+            <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+        </DefineStaticWebAssetEndpoints>
+    </Target>
+</Project>

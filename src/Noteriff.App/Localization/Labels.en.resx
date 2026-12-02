@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="UnisonPrompt" xml:space="preserve"><value>Unison {0} · play the highlighted strings together</value></data>
+  <data name="MixedSingleStrumPrompt" xml:space="preserve"><value>Strum the highlighted strings together · checks {0}</value></data>
+  <data name="MixedChordStrumPrompt" xml:space="preserve"><value>Chord with muted strings · strum the highlighted strings</value></data>
+  <data name="FollowTrackTuning" xml:space="preserve"><value>Follow track tuning</value></data>
+  <data name="PracticeTuningIncompatible" xml:space="preserve"><value>This part cannot be played on the same strings in {0}. Choose Follow track tuning or another tuning in the tuner.</value></data>
+  <data name="TunerAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="TuningConfirmation" xml:space="preserve"><value>Tuning confirmation</value></data>
+  <data name="AllStringsInTune" xml:space="preserve"><value>All strings in tune</value></data>
+  <data name="TuneNextString" xml:space="preserve"><value>String {0} is in tune · play string {1}</value></data>
+  <data name="HoldTuning" xml:space="preserve"><value>Let the string ring</value></data>
+  <data name="RiffInEMinor" xml:space="preserve"><value>Riff in E minor</value></data>
+  <data name="NoteriffBuiltInSong" xml:space="preserve"><value>Noteriff · built-in song</value></data>
+  <data name="Spider1234" xml:space="preserve"><value>Spider 1–2–3–4</value></data>
+  <data name="Spider1324" xml:space="preserve"><value>Spider 1–3–2–4</value></data>
+  <data name="CoordinationAllSixStrings" xml:space="preserve"><value>Coordination · all six strings</value></data>
+  <data name="FingerIndependenceAllSixStrings" xml:space="preserve"><value>Finger independence · all six strings</value></data>
+  <data name="CMajorScale" xml:space="preserve"><value>C major scale</value></data>
+  <data name="AMinorScale" xml:space="preserve"><value>A minor scale</value></data>
+  <data name="ScalesOneOctave" xml:space="preserve"><value>Scales · one octave</value></data>
+  <data name="ScalesNaturalMinor" xml:space="preserve"><value>Scales · natural minor</value></data>
+  <data name="AMinorPentatonic" xml:space="preserve"><value>A minor pentatonic</value></data>
+  <data name="EMinorPentatonic" xml:space="preserve"><value>E minor pentatonic</value></data>
+  <data name="PentatonicsFifthPosition" xml:space="preserve"><value>Pentatonics · fifth position</value></data>
+  <data name="PentatonicsOpenStrings" xml:space="preserve"><value>Pentatonics · open strings</value></data>
+  <data name="TheFileContainsNoMeasures" xml:space="preserve"><value>The file contains no measures.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="Track" xml:space="preserve"><value>Track {0}</value></data>
+  <data name="CouldNotImport" xml:space="preserve"><value>Could not import “{0}”. {1}</value></data>
+  <data name="TheFileContainsNoSixStringGuitarTracksWithNotes" xml:space="preserve"><value>The file contains no six-string guitar tracks with notes.</value></data>
+  <data name="ChooseGuitarProTablature" xml:space="preserve"><value>Choose a Guitar Pro tablature file (.gp3, .gp4, .gp5, .gpx, or .gp).</value></data>
+  <data name="PracticeSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="PreviousPracticeResult" xml:space="preserve"><value>Targets played: {0}/{1} last attempt, {2}/{1} now</value></data>
+  <data name="PracticeLastHeard" xml:space="preserve"><value>Heard {0}</value></data>
+  <data name="SamePitchDifferentString" xml:space="preserve"><value>same pitch on a different string</value></data>
+  <data name="SilentPractice" xml:space="preserve"><value>No click</value></data>
+  <data name="AudibleCountIn" xml:space="preserve"><value>Count-in only</value></data>
+  <data name="Metronome" xml:space="preserve"><value>Metronome</value></data>
+  <data name="PracticeOutputUnavailable" xml:space="preserve"><value>Practice audio output unavailable</value></data>
+  <data name="PreviewNote" xml:space="preserve"><value>Listen from here</value></data>
+  <data name="PreviewRange" xml:space="preserve"><value>Listen to A–B</value></data>
+  <data name="BatchImportSummary" xml:space="preserve"><value>Added: {0} · Already in library: {1} · Failed: {2}</value></data>
+  <data name="AutoTempo" xml:space="preserve"><value>Auto tempo</value></data>
+  <data name="AutoTempoHint" xml:space="preserve"><value>Adds five percentage points after two clean repeats. Adjusting speed manually turns auto tempo off.</value></data>
+  <data name="ChordTransitions" xml:space="preserve"><value>Chord transitions</value></data>
+  <data name="ChordTransitionsFor" xml:space="preserve"><value>Chord transitions · {0}</value></data>
+  <data name="StopNotePreview" xml:space="preserve"><value>Stop</value></data>
+  <data name="NotePreviewUnavailable" xml:space="preserve"><value>Could not play the preview. Check the Windows audio output.</value></data>
+  <data name="InputLatencyCompensation" xml:space="preserve"><value>Input latency compensation, ms</value></data>
+  <data name="MeasureNoiseFloor" xml:space="preserve"><value>Measure noise floor</value></data>
+  <data name="RecordDiagnosticAudio" xml:space="preserve"><value>Save diagnostic audio</value></data>
+  <data name="UseBasicPitch" xml:space="preserve"><value>Basic Pitch ONNX in Wait for note</value></data>
+  <data name="BasicPitchHint" xml:space="preserve"><value>Primary note and onset detector in Wait for note. Play in tempo and special techniques use classic recognition.</value></data>
+  <data name="BasicPitchActive" xml:space="preserve"><value>Basic Pitch ONNX</value></data>
+  <data name="ClassicRecognition" xml:space="preserve"><value>Classic recognition</value></data>
+  <data name="LayoutPreviewAudio" xml:space="preserve"><value>Layout preview</value></data>
+  <data name="BasicPitchUnavailable" xml:space="preserve"><value>Basic Pitch unavailable. Classic recognition is active.</value></data>
+  <data name="DiagnosticAudioHint" xml:space="preserve"><value>After practice, saves up to 30 seconds of unfiltered audio from the selected input locally.</value></data>
+  <data name="ApplyNoiseGate" xml:space="preserve"><value>Apply suggested gate</value></data>
+  <data name="RemainQuietToMeasure" xml:space="preserve"><value>Stay quiet for two seconds.</value></data>
+  <data name="NoiseFloorMeasured" xml:space="preserve"><value>Noise floor {0:0.0} dBFS · suggested gate {1} dBFS</value></data>
+  <data name="NoiseMeasurementIncomplete" xml:space="preserve"><value>Measurement interrupted. Try again while monitoring.</value></data>
+  <data name="NoiseGateApplied" xml:space="preserve"><value>Gate set to {0} dBFS. Select Save to use it in practice.</value></data>
+  <data name="WaitingForPluck" xml:space="preserve"><value>Waiting for a new attack</value></data>
+  <data name="SongVersionNumber" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="SongAddedAt" xml:space="preserve"><value>Added {0}</value></data>
+  <data name="TheTrackContainsNotesOutsideTheTablature" xml:space="preserve"><value>The track contains notes outside the tablature.</value></data>
+  <data name="NoPracticeNotes" xml:space="preserve"><value>This track has no notes to practice.</value></data>
+  <data name="WhammyBar" xml:space="preserve"><value>whammy bar</value></data>
+  <data name="ComplexBend" xml:space="preserve"><value>complex bend</value></data>
+  <data name="BendChordOpening" xml:space="preserve"><value>Bent chord · play the opening pitches together</value></data>
+  <data name="BendChordOpeningOrPeak" xml:space="preserve"><value>Bent chord · the opening chord or the bend peak counts</value></data>
+  <data name="BendPitchSequence" xml:space="preserve"><value>Bend {0} tones · string {1}, {2}</value></data>
+  <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>pitch outside the detection range</value></data>
+  <data name="Harmonic" xml:space="preserve"><value>harmonic</value></data>
+  <data name="MutedSingleString" xml:space="preserve"><value>Muted strike · lightly touch string {0} and strike it</value></data>
+  <data name="TiedContinuation" xml:space="preserve"><value>tied continuation</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Songs" xml:space="preserve"><value>Songs</value></data>
+  <data name="Chords" xml:space="preserve"><value>Chords</value></data>
+  <data name="Exercises" xml:space="preserve"><value>Exercises</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchTheLibrary" xml:space="preserve"><value>Search the library</value></data>
+  <data name="AddGuitarProFile" xml:space="preserve"><value>Add GP3–GP5</value></data>
+  <data name="BuildFingerCoordinationAcrossAllSixStrings" xml:space="preserve"><value>Build finger coordination across all six strings.</value></data>
+  <data name="OpenExercise" xml:space="preserve"><value>Open exercise</value></data>
+  <data name="Frets14" xml:space="preserve"><value>Frets 1–4</value></data>
+  <data name="SongsArrow" xml:space="preserve"><value>Songs →</value></data>
+  <data name="ABuiltInRiffAndYourGuitarProTabs" xml:space="preserve"><value>A built-in riff and your Guitar Pro tabs</value></data>
+  <data name="ChordReference" xml:space="preserve"><value>Chord reference</value></data>
+  <data name="ChordReferenceArrow" xml:space="preserve"><value>Chord reference →</value></data>
+  <data name="ChordsPowerChordsAndFingerings" xml:space="preserve"><value>Chords, power chords, and fingerings</value></data>
+  <data name="ExercisesArrow" xml:space="preserve"><value>Exercises →</value></data>
+  <data name="SpiderDrillsScalesAndPentatonics" xml:space="preserve"><value>Spider drills, scales, and pentatonics</value></data>
+  <data name="ChordType" xml:space="preserve"><value>Chord type</value></data>
+  <data name="BasicChords" xml:space="preserve"><value>Basic chords</value></data>
+  <data name="PowerChords" xml:space="preserve"><value>Power chords</value></data>
+  <data name="Triads" xml:space="preserve"><value>Triads</value></data>
+  <data name="SixthAndSeventhChords" xml:space="preserve"><value>Sixth and seventh chords</value></data>
+  <data name="ExtendedChords" xml:space="preserve"><value>Extended chords</value></data>
+  <data name="AllTypes" xml:space="preserve"><value>All types</value></data>
+  <data name="LibraryItems" xml:space="preserve"><value>Library items</value></data>
+  <data name="FingeringVariation" xml:space="preserve"><value>Fingering variation</value></data>
+  <data name="IndexFinger" xml:space="preserve"><value>Index finger</value></data>
+  <data name="MiddleFinger" xml:space="preserve"><value>Middle finger</value></data>
+  <data name="RingFinger" xml:space="preserve"><value>Ring finger</value></data>
+  <data name="LittleFinger" xml:space="preserve"><value>Little finger</value></data>
+  <data name="OpenMute" xml:space="preserve"><value>○ open · × mute</value></data>
+  <data name="CouldNotReadTheSavedSongs" xml:space="preserve"><value>Could not read the saved songs.</value></data>
+  <data name="GuitarPractice" xml:space="preserve"><value>Guitar practice</value></data>
+  <data name="TitleOrArtist" xml:space="preserve"><value>Title or artist</value></data>
+  <data name="ChordNameOrType" xml:space="preserve"><value>Chord name or type</value></data>
+  <data name="ExerciseNameOrType" xml:space="preserve"><value>Exercise name or type</value></data>
+  <data name="SongsChordsAndExercises" xml:space="preserve"><value>Songs, chords, and exercises</value></data>
+  <data name="EnterASongArtistChordOrExercise" xml:space="preserve"><value>Enter a song, artist, chord, or exercise.</value></data>
+  <data name="NoResultsFound" xml:space="preserve"><value>No results found.</value></data>
+  <data name="PracticeChord" xml:space="preserve"><value>Practice chord</value></data>
+  <data name="OpenTablature" xml:space="preserve"><value>Open tablature</value></data>
+  <data name="OpenPosition" xml:space="preserve"><value>open position</value></data>
+  <data name="Fret" xml:space="preserve"><value>fret {0}</value></data>
+  <data name="Strings" xml:space="preserve"><value>{0} · {1} · {2} strings</value></data>
+  <data name="CouldNotOpenTheSavedTablature" xml:space="preserve"><value>Could not open the saved tablature.</value></data>
+  <data name="CouldNotAddTheGuitarProTablature" xml:space="preserve"><value>Could not add the Guitar Pro tablature.</value></data>
+  <data name="AddGuitarProTablature" xml:space="preserve"><value>Add Guitar Pro tablature</value></data>
+  <data name="UnknownArtist" xml:space="preserve"><value>Unknown artist</value></data>
+  <data name="TheSavedTablatureFileIsMissing" xml:space="preserve"><value>The saved tablature file is missing.</value></data>
+  <data name="BackLibrary" xml:space="preserve"><value>← Library</value></data>
+  <data name="BackToTablature" xml:space="preserve"><value>Back to tablature</value></data>
+  <data name="Tuner" xml:space="preserve"><value>Tuner</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="WaitForNote" xml:space="preserve"><value>Wait for note</value></data>
+  <data name="PlayInTempo" xml:space="preserve"><value>Play in tempo</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="StandardTuning44" xml:space="preserve"><value>Standard tuning · 4/4</value></data>
+  <data name="MinorArpeggioExercise" xml:space="preserve"><value>E minor arpeggio</value></data>
+  <data name="MinorArpeggioDescription" xml:space="preserve"><value>Arpeggio · open chord across six strings</value></data>
+  <data name="AlternatingBassExercise" xml:space="preserve"><value>C–Am fingerpicking</value></data>
+  <data name="AlternatingBassDescription" xml:space="preserve"><value>Alternate strings 5 and 4 with your thumb, then pick 3–2–1</value></data>
+  <data name="PracticeOptions" xml:space="preserve"><value>Practice options</value></data>
+  <data name="PracticeMenu" xml:space="preserve"><value>Actions</value></data>
+  <data name="CancelDialog" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PracticeMixer" xml:space="preserve"><value>Playback volume</value></data>
+  <data name="SoundSettings" xml:space="preserve"><value>Sound</value></data>
+  <data name="ListenToInput" xml:space="preserve"><value>Listen</value></data>
+  <data name="SoundAfterPractice" xml:space="preserve"><value>Sound settings are available after practice</value></data>
+  <data name="SoundUnavailableInPreview" xml:space="preserve"><value>Audio input is unavailable in the web preview</value></data>
+  <data name="RepeatAndNavigation" xml:space="preserve"><value>Practice options and A–B repeat</value></data>
+  <data name="ExitPractice" xml:space="preserve"><value>Exit practice</value></data>
+  <data name="SkipPracticeNote" xml:space="preserve"><value>Skip note</value></data>
+  <data name="PracticeExpected" xml:space="preserve"><value>Expected: {0}</value></data>
+  <data name="CheckSound" xml:space="preserve"><value>Check sound</value></data>
+  <data name="SlowerPractice" xml:space="preserve"><value>Decrease tempo by 5 BPM</value></data>
+  <data name="FasterPractice" xml:space="preserve"><value>Increase tempo by 5 BPM</value></data>
+  <data name="CurrentPracticeRange" xml:space="preserve"><value>Bars {0}–{1}</value></data>
+  <data name="WholePracticeTrack" xml:space="preserve"><value>Whole part</value></data>
+  <data name="PracticeDeviceChannel" xml:space="preserve"><value>{0} · channel {1}</value></data>
+  <data name="PracticeInputIdle" xml:space="preserve"><value>Input idle</value></data>
+  <data name="PracticeInputNeedsAttention" xml:space="preserve"><value>Check input</value></data>
+  <data name="HideChordHints" xml:space="preserve"><value>Hide chord diagrams</value></data>
+  <data name="SimplifiedTechniques" xml:space="preserve"><value>Simplified techniques</value></data>
+  <data name="SimplifiedTechniquesHint" xml:space="preserve"><value>Play bends as straight notes and omit harmonics. Measures and timing are preserved.</value></data>
+  <data name="SimplifiedTechniquesEmpty" xml:space="preserve"><value>Omitting harmonics would leave no practice notes on the selected strings.</value></data>
+  <data name="HandPositionForChord" xml:space="preserve"><value>Hand position · {0}</value></data>
+  <data name="LeftHandFinger" xml:space="preserve"><value>left hand: {0}</value></data>
+  <data name="SuggestedLeftHandFinger" xml:space="preserve"><value>suggested left-hand finger: {0}</value></data>
+  <data name="SoundCheckOpenString" xml:space="preserve"><value>Play the open sixth string ({0}).</value></data>
+  <data name="SoundCheckStart" xml:space="preserve"><value>Start listening to check the input.</value></data>
+  <data name="SoundCheckChooseInput" xml:space="preserve"><value>Select another input, or connect your device and choose Refresh.</value></data>
+  <data name="SoundCheckNoSignal" xml:space="preserve"><value>No clear signal yet. Play the string and check the channel.</value></data>
+  <data name="SoundCheckUnclear" xml:space="preserve"><value>Signal detected. No stable pitch yet.</value></data>
+  <data name="SoundCheckMatch" xml:space="preserve"><value>Heard {0}. The input is working.</value></data>
+  <data name="SoundCheckHeard" xml:space="preserve"><value>Heard {0}. Check the string and tuning.</value></data>
+  <data name="AllSavedSongs" xml:space="preserve"><value>All tabs</value></data>
+  <data name="RecentSavedSongs" xml:space="preserve"><value>Recent</value></data>
+  <data name="FavoriteSavedSongs" xml:space="preserve"><value>Favorites</value></data>
+  <data name="NoFavoriteTabs" xml:space="preserve"><value>No favorite tabs yet.</value></data>
+  <data name="FilterSavedSongs" xml:space="preserve"><value>Filter tabs</value></data>
+  <data name="AddFavoriteSong" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="RemoveFavoriteSong" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="OpenSongFromBeginning" xml:space="preserve"><value>Open from beginning</value></data>
+  <data name="SongTrackNumber" xml:space="preserve"><value>Track {0}</value></data>
+  <data name="SongPracticedDate" xml:space="preserve"><value>Opened {0}</value></data>
+  <data name="SongResumeDetails" xml:space="preserve"><value>{0} · {1}
+Last opened {2}</value></data>
+  <data name="SavePracticeClip" xml:space="preserve"><value>Save practice clip</value></data>
+  <data name="PracticeClipName" xml:space="preserve"><value>Clip name</value></data>
+  <data name="SavedPracticeClips" xml:space="preserve"><value>Saved clips</value></data>
+  <data name="OpenPracticeClip" xml:space="preserve"><value>Open clip</value></data>
+  <data name="PracticeClipSaved" xml:space="preserve"><value>Saved clip “{0}”.</value></data>
+  <data name="CouldNotSaveSongPractice" xml:space="preserve"><value>Could not save the song’s practice state.</value></data>
+  <data name="RepeatWeakRange" xml:space="preserve"><value>Repeat difficult bars {0}–{1}</value></data>
+  <data name="PracticeStrings" xml:space="preserve"><value>Strings</value></data>
+  <data name="SelectedPracticeStrings" xml:space="preserve"><value>Strings · {0}</value></data>
+  <data name="PracticeStringNumber" xml:space="preserve"><value>String {0} · {1}</value></data>
+  <data name="ApplyPracticeStrings" xml:space="preserve"><value>Apply</value></data>
+  <data name="PracticeMixTitle" xml:space="preserve"><value>Practice volume, %</value></data>
+  <data name="ClickVolume" xml:space="preserve"><value>Click</value></data>
+  <data name="PartVolume" xml:space="preserve"><value>Selected part</value></data>
+  <data name="BackingVolume" xml:space="preserve"><value>Backing</value></data>
+  <data name="PlayScoreParts" xml:space="preserve"><value>Play score parts</value></data>
+  <data name="PlayScorePartsHint" xml:space="preserve"><value>Play the score in tempo mode. Use headphones or a separate guitar input.</value></data>
+  <data name="MeasureInputLatency" xml:space="preserve"><value>Measure latency</value></data>
+  <data name="LatencyMeasurementHint" xml:space="preserve"><value>Route the default output to the selected input with a cable or microphone.</value></data>
+  <data name="LatencyMeasurementRunning" xml:space="preserve"><value>Playing test signals…</value></data>
+  <data name="LatencyMeasurementReady" xml:space="preserve"><value>Measured {0} ms. Choose Save to apply.</value></data>
+  <data name="LatencyMeasurementNoReturn" xml:space="preserve"><value>No consistent test signal. Check the route from output to input.</value></data>
+  <data name="LatencyMeasurementFailed" xml:space="preserve"><value>An audio device error stopped the measurement.</value></data>
+  <data name="MeasureTimingCounts" xml:space="preserve"><value>Early {0} · on time {1} · late {2}</value></data>
+  <data name="OverfilledMeasuresExtended" xml:space="preserve"><value>Bars extended to preserve notes beyond their written lengths ({0}).</value></data>
+  <data name="ShowTabNoteNames" xml:space="preserve"><value>Show note names above tablature</value></data>
+  <data name="FollowRepeats" xml:space="preserve"><value>Follow repeats</value></data>
+  <data name="FollowRepeatsHint" xml:space="preserve"><value>Follow Guitar Pro repeats and alternate endings. Changing the order resets the position and A–B loop.</value></data>
+  <data name="RepeatImportFailed" xml:space="preserve"><value>Could not expand repeats. The written bars are available. {0}</value></data>
+  <data name="GuitarTrack" xml:space="preserve"><value>Guitar track</value></data>
+  <data name="ChordDiagramLegend" xml:space="preserve"><value>Yellow — index, purple — middle, blue — ring, orange — little finger. ○ — open string, × — muted or unused.</value></data>
+  <data name="Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Tablature" xml:space="preserve"><value>Tablature</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="PlaybackTempoBpm" xml:space="preserve"><value>Playback tempo in BPM</value></data>
+  <data name="ResetOriginalTempo" xml:space="preserve"><value>Restore original tempo</value></data>
+  <data name="Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="SixStringTablature" xml:space="preserve"><value>Six-string tablature</value></data>
+  <data name="Measures" xml:space="preserve"><value>Measures</value></data>
+  <data name="GoToMeasure" xml:space="preserve"><value>Go to measure</value></data>
+  <data name="Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="BackMeasure" xml:space="preserve"><value>← Measure</value></data>
+  <data name="PreviousNote" xml:space="preserve"><value>Previous note</value></data>
+  <data name="NextNote" xml:space="preserve"><value>Next note</value></data>
+  <data name="DragTheTablatureOrMeasureSliderBackArrowPreviousNextNote" xml:space="preserve"><value>Drag the tablature or measure slider    ·    ← / →  previous / next note</value></data>
+  <data name="GuitarProMeasures" xml:space="preserve"><value>Guitar Pro {0} · {1} measures</value></data>
+  <data name="EArrowStandardTuning" xml:space="preserve"><value>{0} · E♭ → standard tuning</value></data>
+  <data name="CouldNotSaveTheSettings" xml:space="preserve"><value>Could not save the settings.</value></data>
+  <data name="Open" xml:space="preserve"><value>open</value></data>
+  <data name="Fret2" xml:space="preserve"><value>fret {0}</value></data>
+  <data name="StartBentBySkip" xml:space="preserve"><value>Start bent by {0} · skip {1}</value></data>
+  <data name="Skip" xml:space="preserve"><value>{0} · skip {1}</value></data>
+  <data name="SkipInThisMode" xml:space="preserve"><value>Skip in this mode · {0}</value></data>
+  <data name="MutedStrumPlayTheHighlightedStrings" xml:space="preserve"><value>Muted strum · play the highlighted strings</value></data>
+  <data name="OctaveChecksTheLowerNote" xml:space="preserve"><value>Octave · checks the lower note</value></data>
+  <data name="PowerChordPlayTheHighlightedNotes" xml:space="preserve"><value>Power chord · play the highlighted notes</value></data>
+  <data name="ChordPlayTheHighlightedStrings" xml:space="preserve"><value>Chord · play the highlighted strings</value></data>
+  <data name="TwoNotesPlayThemTogether" xml:space="preserve"><value>Two notes · play them together</value></data>
+  <data name="BendAndReleaseString" xml:space="preserve"><value>Bend {0} and release · string {1}, {2}</value></data>
+  <data name="BendUpString" xml:space="preserve"><value>Bend up {0} · string {1}, {2}</value></data>
+  <data name="HarmonicLightlyTouchStringAboveFret" xml:space="preserve"><value>Harmonic {0} · lightly touch string {1} above fret {2}</value></data>
+  <data name="String" xml:space="preserve"><value>{0} · string {1}, {2}</value></data>
+  <data name="String2" xml:space="preserve"><value>{0}  ·  string {1}  ·  {2}</value></data>
+  <data name="NoteOfMeasure" xml:space="preserve"><value>Note {0} of {1}  ·  measure {2}</value></data>
+  <data name="LastNoteSkippedPracticeFinished" xml:space="preserve"><value>Last note skipped. Practice finished.</value></data>
+  <data name="ThisFileIsAlreadyInTheLibraryOpenedTheSavedCopy" xml:space="preserve"><value>This file is already in the library. Opened the saved copy.</value></data>
+  <data name="InputPlayTheHighlightedNote" xml:space="preserve"><value>Input {0} · play the highlighted note.</value></data>
+  <data name="CouldNotOpenTheAudioInputCheckSettingsCode0x" xml:space="preserve"><value>Could not open the audio input. Check Settings. Code 0x{0:X8}.</value></data>
+  <data name="TheAudioStreamWasInterruptedCode0x" xml:space="preserve"><value>The audio stream was interrupted. Code 0x{0:X8}.</value></data>
+  <data name="ExerciseFinishedPlayedMissed" xml:space="preserve"><value>Exercise finished. Played {0} · missed {1}.</value></data>
+  <data name="MutedStrum" xml:space="preserve"><value>muted strum</value></data>
+  <data name="OctaveFromTheLowerNote" xml:space="preserve"><value>octave from the lower note</value></data>
+  <data name="PowerChord" xml:space="preserve"><value>power chord</value></data>
+  <data name="Chord" xml:space="preserve"><value>chord</value></data>
+  <data name="TwoNotes" xml:space="preserve"><value>two notes</value></data>
+  <data name="Bend" xml:space="preserve"><value>bend</value></data>
+  <data name="AcceptedExerciseFinished" xml:space="preserve"><value>Accepted {0}. Exercise finished.</value></data>
+  <data name="AcceptedPlayAFreshAttack" xml:space="preserve"><value>Accepted {0}. Play a fresh attack.</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Accepted {0}.</value></data>
+  <data name="HeardTarget" xml:space="preserve"><value>Heard {0} · target {1}</value></data>
+  <data name="GetReady" xml:space="preserve"><value>Get ready · {0}</value></data>
+  <data name="PlayingInTempoPlayedMissed" xml:space="preserve"><value>Playing in tempo · played {0} · missed {1}</value></data>
+  <data name="Paused" xml:space="preserve"><value>Paused.</value></data>
+  <data name="PlayTheHighlightedNoteAgain" xml:space="preserve"><value>Play the highlighted note again.</value></data>
+  <data name="PracticeFinished" xml:space="preserve"><value>Practice finished.</value></data>
+  <data name="CouldNotStopTheAudioSessionCode0x" xml:space="preserve"><value>Could not stop the audio session. Code 0x{0:X8}.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="SkipArrow" xml:space="preserve"><value>Skip →</value></data>
+  <data name="WindowsHasNoDefaultAudioInput" xml:space="preserve"><value>Windows has no default audio input.</value></data>
+  <data name="TheSavedAudioInputIsUnavailableChooseAnInputInSettings" xml:space="preserve"><value>The saved audio input is unavailable.</value></data>
+  <data name="SettingsNoteriff" xml:space="preserve"><value>Settings — Noteriff</value></data>
+  <data name="Tuning" xml:space="preserve"><value>Tuning</value></data>
+  <data name="PlayEStandardPartsInStandardTuning" xml:space="preserve"><value>Play E♭ standard parts in standard tuning</value></data>
+  <data name="AudioInput" xml:space="preserve"><value>Audio input</value></data>
+  <data name="WasapiDevice" xml:space="preserve"><value>WASAPI device</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="StartListening" xml:space="preserve"><value>Start listening</value></data>
+  <data name="StringToTune" xml:space="preserve"><value>String to tune</value></data>
+  <data name="NoiseGateDbfs" xml:space="preserve"><value>Noise gate, dBFS</value></data>
+  <data name="NoiseGate" xml:space="preserve"><value>Noise gate</value></data>
+  <data name="MinimumConfidence" xml:space="preserve"><value>Minimum confidence, %</value></data>
+  <data name="MinimumConfidence2" xml:space="preserve"><value>Minimum confidence</value></data>
+  <data name="PitchToleranceCents" xml:space="preserve"><value>Pitch tolerance, cents</value></data>
+  <data name="PitchTolerance" xml:space="preserve"><value>Pitch tolerance</value></data>
+  <data name="SignalLevelRms" xml:space="preserve"><value>Signal level (RMS)</value></data>
+  <data name="SignalLevel" xml:space="preserve"><value>Signal level</value></data>
+  <data name="Note" xml:space="preserve"><value>Note —</value></data>
+  <data name="FrequencyDeviationConfidence" xml:space="preserve"><value>Frequency —    Deviation —    Confidence —</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SystemDefaultAudioInput" xml:space="preserve"><value>System default audio input</value></data>
+  <data name="String3" xml:space="preserve"><value>String {0} · {1}</value></data>
+  <data name="TunerNoteriff" xml:space="preserve"><value>Tuner — Noteriff</value></data>
+  <data name="StandardTuning" xml:space="preserve"><value>Standard tuning</value></data>
+  <data name="TrackTuning" xml:space="preserve"><value>Track tuning · {0}</value></data>
+  <data name="PracticeTuning" xml:space="preserve"><value>Practice tuning · {0}</value></data>
+  <data name="SavedAudioInputUnavailable" xml:space="preserve"><value>Saved audio input unavailable</value></data>
+  <data name="CouldNotListTheAudioInputs" xml:space="preserve"><value>Could not list the audio inputs.</value></data>
+  <data name="HzChannels" xml:space="preserve"><value>{0} Hz · {1} channels</value></data>
+  <data name="Input" xml:space="preserve"><value>Input · {0}</value></data>
+  <data name="CouldNotReadTheSelectedAudioInputFormat" xml:space="preserve"><value>Could not read the selected audio input format.</value></data>
+  <data name="ListeningPlayOneNote" xml:space="preserve"><value>Listening. Play one note.</value></data>
+  <data name="CouldNotStartListening" xml:space="preserve"><value>Could not start listening.</value></data>
+  <data name="TheAudioStreamWasInterruptedCheckTheDeviceOrRefreshTheList" xml:space="preserve"><value>The audio stream was interrupted. Check the device or refresh the list.</value></data>
+  <data name="Dbfs" xml:space="preserve"><value>{0:0.0} dBFS</value></data>
+  <data name="Note2" xml:space="preserve"><value>Note {0}</value></data>
+  <data name="HzCentsConfidence" xml:space="preserve"><value>{0:0.00} Hz    {1:+0.0;-0.0;0.0} cents    Confidence {2:P0}</value></data>
+  <data name="StartListening2" xml:space="preserve"><value>Start listening</value></data>
+  <data name="PlayOpenString" xml:space="preserve"><value>Play open string {0}</value></data>
+  <data name="HeardCheckThatYouArePlayingString" xml:space="preserve"><value>Heard {0} · check that you are playing string {1}</value></data>
+  <data name="TightenTheString" xml:space="preserve"><value>Tighten the string</value></data>
+  <data name="LoosenTheString" xml:space="preserve"><value>Loosen the string</value></data>
+  <data name="StringInTune" xml:space="preserve"><value>String in tune</value></data>
+  <data name="Cents" xml:space="preserve"><value>{0:+0.0;-0.0;0.0} cents · {1}</value></data>
+  <data name="ListeningStopped" xml:space="preserve"><value>Listening stopped.</value></data>
+  <data name="CouldNotStopTheAudioSession" xml:space="preserve"><value>Could not stop the audio session.</value></data>
+  <data name="Stop2" xml:space="preserve"><value>Stop</value></data>
+  <data name="Code0x" xml:space="preserve"><value>{0} Code 0x{1:X8}.</value></data>
+  <data name="Tone" xml:space="preserve"><value>{0} tone</value></data>
+  <data name="Tone2" xml:space="preserve"><value>{0} tone</value></data>
+  <data name="Thumb" xml:space="preserve"><value>Thumb</value></data>
+  <data name="InterfaceLanguage" xml:space="preserve"><value>Interface language</value></data>
+  <data name="PowerChord2" xml:space="preserve"><value>Power chord</value></data>
+  <data name="Major" xml:space="preserve"><value>Major</value></data>
+  <data name="Minor" xml:space="preserve"><value>Minor</value></data>
+  <data name="Diminished" xml:space="preserve"><value>Diminished</value></data>
+  <data name="Augmented" xml:space="preserve"><value>Augmented</value></data>
+  <data name="SuspendedSecond" xml:space="preserve"><value>Suspended second</value></data>
+  <data name="SuspendedFourth" xml:space="preserve"><value>Suspended fourth</value></data>
+  <data name="MajorSixth" xml:space="preserve"><value>Major sixth</value></data>
+  <data name="MinorSixth" xml:space="preserve"><value>Minor sixth</value></data>
+  <data name="DominantSeventh" xml:space="preserve"><value>Dominant seventh</value></data>
+  <data name="MajorSeventh" xml:space="preserve"><value>Major seventh</value></data>
+  <data name="MinorSeventh" xml:space="preserve"><value>Minor seventh</value></data>
+  <data name="MinorMajorSeventh" xml:space="preserve"><value>Minor-major seventh</value></data>
+  <data name="DiminishedSeventh" xml:space="preserve"><value>Diminished seventh</value></data>
+  <data name="HalfDiminishedSeventh" xml:space="preserve"><value>Half-diminished seventh</value></data>
+  <data name="SuspendedFourthSeventh" xml:space="preserve"><value>Suspended fourth seventh</value></data>
+  <data name="DominantSeventhFlatFive" xml:space="preserve"><value>Dominant seventh flat five</value></data>
+  <data name="DominantSeventhSharpFive" xml:space="preserve"><value>Dominant seventh sharp five</value></data>
+  <data name="MajorAddNinth" xml:space="preserve"><value>Major add ninth</value></data>
+  <data name="MinorAddNinth" xml:space="preserve"><value>Minor add ninth</value></data>
+  <data name="MajorSixthNinth" xml:space="preserve"><value>Major sixth/ninth</value></data>
+  <data name="DominantNinth" xml:space="preserve"><value>Dominant ninth</value></data>
+  <data name="MajorNinth" xml:space="preserve"><value>Major ninth</value></data>
+  <data name="MinorNinth" xml:space="preserve"><value>Minor ninth</value></data>
+  <data name="DominantSeventhFlatNinth" xml:space="preserve"><value>Dominant seventh flat ninth</value></data>
+  <data name="DominantSeventhSharpNinth" xml:space="preserve"><value>Dominant seventh sharp ninth</value></data>
+  <data name="DominantEleventh" xml:space="preserve"><value>Dominant eleventh</value></data>
+  <data name="MinorEleventh" xml:space="preserve"><value>Minor eleventh</value></data>
+  <data name="DominantThirteenth" xml:space="preserve"><value>Dominant thirteenth</value></data>
+  <data name="MajorThirteenth" xml:space="preserve"><value>Major thirteenth</value></data>
+  <data name="MinorThirteenth" xml:space="preserve"><value>Minor thirteenth</value></data>
+  <data name="RepeatMeasures" xml:space="preserve"><value>Repeat measures</value></data>
+  <data name="FirstLoopMeasure" xml:space="preserve"><value>First measure of loop</value></data>
+  <data name="LastLoopMeasure" xml:space="preserve"><value>Last measure of loop</value></data>
+  <data name="InvalidLoopRange" xml:space="preserve"><value>Choose an A–B range with notes to practice. The first measure must be at or before the last.</value></data>
+  <data name="LoopRestarted" xml:space="preserve"><value>Repeating from the start of the section. Play the highlighted note.</value></data>
+  <data name="PracticeSummaryTitle" xml:space="preserve"><value>Practice summary</value></data>
+  <data name="CompletedPracticePass" xml:space="preserve"><value>Pass {0} · {1}</value></data>
+  <data name="PartialPracticePass" xml:space="preserve"><value>Partial pass {0} · {1}</value></data>
+  <data name="SummaryMeasure" xml:space="preserve"><value>Measure</value></data>
+  <data name="SummaryAccepted" xml:space="preserve"><value>Played</value></data>
+  <data name="SummaryMissed" xml:space="preserve"><value>Missed</value></data>
+  <data name="SummaryUnsupported" xml:space="preserve"><value>Unsupported</value></data>
+  <data name="SummaryAudioGap" xml:space="preserve"><value>Audio gap</value></data>
+  <data name="RepeatSelectedMeasure" xml:space="preserve"><value>Loop measure {0}</value></data>
+  <data name="RepeatSelectedRange" xml:space="preserve"><value>Loop measures {0}–{1}</value></data>
+  <data name="CloseSummary" xml:space="preserve"><value>Close</value></data>
+  <data name="LibraryTitle" xml:space="preserve"><value>Library</value></data>
+  <data name="MyTabs" xml:space="preserve"><value>My tabs</value></data>
+  <data name="AddTabs" xml:space="preserve"><value>Add tabs</value></data>
+  <data name="StartPractice" xml:space="preserve"><value>Start</value></data>
+  <data name="PracticeMode" xml:space="preserve"><value>Practice mode</value></data>
+  <data name="ChooseAnotherInput" xml:space="preserve"><value>Choose another input</value></data>
+  <data name="AdvancedRecognition" xml:space="preserve"><value>Advanced recognition settings</value></data>
+  <data name="SearchAllLibrary" xml:space="preserve"><value>Songs, chords and exercises</value></data>
+  <data name="SetLoopStartHere" xml:space="preserve"><value>Set A to the current measure</value></data>
+  <data name="SetLoopEndHere" xml:space="preserve"><value>Set B to the current measure</value></data>
+  <data name="PracticeInputOpenFailed" xml:space="preserve"><value>Could not open the audio input. Code 0x{0:X8}.</value></data>
+  <data name="LoopStartLabel" xml:space="preserve"><value>A · First bar</value></data>
+  <data name="LoopEndLabel" xml:space="preserve"><value>B · Last bar</value></data>
+  <data name="UseCurrentMeasure" xml:space="preserve"><value>Use current</value></data>
+  <data name="PracticeStringsHint" xml:space="preserve"><value>Choose the strings to practice. Notes on excluded strings are skipped.</value></data>
+  <data name="NotePosition" xml:space="preserve"><value>Note {0}/{1}</value></data>
+  <data name="ChordVoicingDetails" xml:space="preserve"><value>{0} · {1} strings</value></data>
+  <data name="BrowserMicrophone" xml:space="preserve"><value>Browser microphone</value></data>
+  <data name="BrowserMicrophoneUnavailable" xml:space="preserve"><value>Could not access the microphone. Check the browser permission.</value></data>
+  <data name="BrowserMicrophoneNeedsHttps" xml:space="preserve"><value>Open the preview over HTTPS to use the microphone on a phone.</value></data>
+  <data name="ReferencePlaybackUnavailable" xml:space="preserve"><value>Could not play the notes. Check the device volume.</value></data>
+  <data name="RotateDevice" xml:space="preserve"><value>Rotate your device to landscape.</value></data>
+  <data name="SystemMicrophone" xml:space="preserve"><value>System microphone</value></data>
+  <data name="SystemMicrophoneUnavailable" xml:space="preserve"><value>The microphone is unavailable. Check Noteriff’s microphone permission in device settings.</value></data>
+  <data name="ExistingTab" xml:space="preserve"><value>Tab in the library</value></data>
+  <data name="UpdateExistingTab" xml:space="preserve"><value>Update existing</value></data>
+  <data name="CreateTabCopy" xml:space="preserve"><value>Create a copy</value></data>
+  <data name="ExistingTabFound" xml:space="preserve"><value>“{0}” is already in your library</value></data>
+  <data name="UpdateTabWarning" xml:space="preserve"><value>Updating keeps the favorite status and clears the saved practice position and A/B clips.</value></data>
+  <data name="DeleteFromLibrary" xml:space="preserve"><value>Delete from library</value></data>
+  <data name="DeleteTabs" xml:space="preserve"><value>Delete</value></data>
+  <data name="ConfirmDeleteTabCount" xml:space="preserve"><value>Delete the selected tabs from the library? Selected: {0}.</value></data>
+  <data name="DeclineDeleteTabs" xml:space="preserve"><value>No</value></data>
+  <data name="ConfirmDeleteTabs" xml:space="preserve"><value>Yes</value></data>
+  <data name="CouldNotDeleteTabs" xml:space="preserve"><value>Could not delete the tabs. Count: {0}.</value></data>
+  <data name="NoSavedTabsToDelete" xml:space="preserve"><value>There are no imported tabs in your library yet.</value></data>
+  <data name="UpdatedTabCount" xml:space="preserve"><value>Updated: {0}.</value></data>
+  <data name="ListenShort" xml:space="preserve"><value>Listen</value></data>
+  <data name="PreparingReferenceAudio" xml:space="preserve"><value>Preparing guitar audio…</value></data>
+</root>

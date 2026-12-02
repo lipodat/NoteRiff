@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="noteriff_launcher_background">#0C1119</color>
+    <style name="NoteriffTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0D1117</item>
+    </style>
+</resources>

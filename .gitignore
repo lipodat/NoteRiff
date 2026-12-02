@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+TestResults/
+.vs/
+*.user
+/nux-presets/
+/releases/
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dpapi
+*.mobileprovision
+.env
+.env.*
