@@ -16,6 +16,7 @@ public readonly record struct TabNote(double Beat, int StringNumber, int Fret, d
     public int? LeftHandFinger { get; init; }
     public int? NaturalHarmonicMidi { get; init; }
     public bool IsHarmonic { get; init; }
+    public bool IsUnsupportedHarmonic { get; init; }
     public bool IsUnsupportedBend { get; init; }
     public StringBend? Bend { get; init; }
     public IReadOnlyList<double>? BendContour { get; init; }

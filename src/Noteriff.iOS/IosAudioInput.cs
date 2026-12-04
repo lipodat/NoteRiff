@@ -109,7 +109,7 @@ internal sealed class IosAudioInput(IosAudioSession audioSession) : IAudioInput
                     var target = Volatile.Read(ref _target);
                     for (var index = 0; index < packet.Samples.Length; index++)
                     {
-                        if (_analyzer.AddSample(packet.Samples[index], currentSettings, target?.Chord, target?.RingingNote) is not { } reading)
+                        if (_analyzer.AddSample(packet.Samples[index], currentSettings, target?.Chord, target?.RingingNote, target?.BendMidi) is not { } reading)
                             continue;
                         var capturedAt = packet.FirstSampleTime + index / (double)sampleRate;
                         double? attackAt = reading.SamplesSinceAttack is { } offset ? capturedAt - offset / (double)sampleRate : null;

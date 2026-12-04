@@ -5,6 +5,7 @@
         <OutputType>Exe</OutputType>
         <ApplicationTitle>Noteriff</ApplicationTitle>
         <ApplicationId>com.noteriff.app</ApplicationId>
+        <AppIcon>AppIcon</AppIcon>
         <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
         <TrimMode>copy</TrimMode>

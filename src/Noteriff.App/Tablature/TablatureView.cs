@@ -510,11 +510,11 @@ public sealed class TablatureView : Control
             return;
 
         var label = note.IsDead ? "×" : note.Fret.ToString(CultureInfo.InvariantCulture);
-        if (note.NaturalHarmonicMidi is not null)
+        if (note.NaturalHarmonicMidi is not null || note.IsUnsupportedHarmonic)
             label = $"‹{label}›";
         if (note.Articulation.HasFlag(NoteArticulation.Ghost) && body.Width >= 6 * (label.Length + 2))
             label = $"({label})";
-        var hasResult = _results.TryGetValue(note.Beat, out var accepted) && note.IsPracticeAttack;
+        var hasResult = _results.TryGetValue(note.Beat, out var accepted) && note.IsPracticeAttack && !note.IsUnsupportedHarmonic;
         var finger = hasResult ? null : _fingering?.FingerAt(note);
         var fill = hasResult ? (accepted ? AcceptedBrush : SkippedBrush)
             : finger is not null ? ChordDiagram.FingerBrush(finger)

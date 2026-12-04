@@ -355,6 +355,10 @@ public sealed partial class MainView : UserControl
             ({ } technique, _) when note.Bend is { } bend =>
                 T("{0} · пропустіть: {1}", BendNotation.Symbol(bend), T(technique)),
             ({ } technique, _) => T("У цьому режимі пропустіть: {0}", T(technique)),
+            _ when cursor.IsPartialHarmonic && note.NaturalHarmonicMidi is not null =>
+                T("PartialHarmonicPrompt", cursor.Track.SoundingPitch(note), note.StringNumber, note.Fret),
+            _ when cursor.IsPartialHarmonic =>
+                T("PartialHarmonicNotePrompt", cursor.Track.SoundingPitch(note), note.StringNumber, fret),
             (_, { AcceptsBendPeak: true }) when cursor.IsBendChord => T("BendChordOpeningOrPeak"),
             _ when cursor.IsBendChord => T("BendChordOpening"),
             _ when cursor.IsUnison => T("UnisonPrompt", cursor.Track.SoundingPitch(note)),

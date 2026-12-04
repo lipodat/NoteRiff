@@ -4,6 +4,9 @@ namespace Noteriff.Core.Audio;
 
 public sealed class PitchAnalyzer
 {
+    internal const double PitchWindowSeconds = 0.045;
+    internal const double FrameIntervalSeconds = 0.020;
+    internal const double BendFrameIntervalSeconds = 0.010;
     private const double MinimumHz = 50;
     private const double MaximumHz = 1500;
     private const double ChordGateMarginDb = 8;
@@ -15,6 +18,7 @@ public sealed class PitchAnalyzer
     private readonly int _pitchWindowLength;
     private readonly int _chordWindowLength;
     private readonly int _hopSize;
+    private readonly int _bendHopSize;
     private readonly int _decimation;
     private readonly double _analysisRate;
     private readonly double[] _samples;
@@ -35,11 +39,12 @@ public sealed class PitchAnalyzer
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(sampleRate, 8000);
         _sampleRate = sampleRate;
-        _pitchWindowLength = (int)Math.Ceiling(sampleRate * 0.045);
+        _pitchWindowLength = (int)Math.Ceiling(sampleRate * PitchWindowSeconds);
         _chordWindowLength = (int)Math.Ceiling(sampleRate * 0.130);
         _window = new float[(int)Math.Ceiling(sampleRate * 0.180)];
         _count = _window.Length - _pitchWindowLength;
-        _hopSize = (int)Math.Ceiling(sampleRate * 0.020);
+        _hopSize = (int)Math.Ceiling(sampleRate * FrameIntervalSeconds);
+        _bendHopSize = (int)Math.Ceiling(sampleRate * BendFrameIntervalSeconds);
         _decimation = Math.Max(1, sampleRate / 12000);
         _analysisRate = (double)sampleRate / _decimation;
         _samples = new double[_pitchWindowLength / _decimation];
@@ -62,7 +67,7 @@ public sealed class PitchAnalyzer
     }
 
     public AudioAnalysisFrame? AddSample(float sample, PitchSettings settings, ChordTarget? expectedChord = null,
-        RingingNoteTarget? ringingNote = null)
+        RingingNoteTarget? ringingNote = null, long? bendMidi = null)
     {
         sample = float.IsFinite(sample) ? sample : 0;
         _sampleNumber++;
@@ -74,20 +79,32 @@ public sealed class PitchAnalyzer
         if (_count < _window.Length)
             return null;
 
-        var reading = AnalyzeWindow(settings, expectedChord, ringingNote) with
+        var reading = AnalyzeWindow(settings, expectedChord, ringingNote, bendMidi) with
         {
             HasAttack = _attackSample.HasValue,
-            SamplesSinceAttack = _attackSample is { } attack ? (int)(_sampleNumber - attack) : null
+            SamplesSinceAttack = _attackSample is { } attack ? (int)(_sampleNumber - attack) : null,
+            UsesBendWindow = bendMidi.HasValue
         };
         _attackSample = null;
-        _window.AsSpan(_hopSize).CopyTo(_window);
-        _count -= _hopSize;
+        var hopSize = bendMidi.HasValue ? _bendHopSize : _hopSize;
+        _window.AsSpan(hopSize).CopyTo(_window);
+        _count -= hopSize;
         return reading;
     }
 
-    private AudioAnalysisFrame AnalyzeWindow(PitchSettings settings, ChordTarget? expectedChord, RingingNoteTarget? ringingNote)
+    private AudioAnalysisFrame AnalyzeWindow(PitchSettings settings, ChordTarget? expectedChord,
+        RingingNoteTarget? ringingNote, long? bendMidi)
     {
-        var pitchWindow = _window.AsSpan(_window.Length - _pitchWindowLength);
+        var windowLength = _pitchWindowLength;
+        var maxLag = _maxLag;
+        if (bendMidi is long midi)
+        {
+            // Use a shorter window for moving pitch, with enough samples for low strings and octave errors.
+            var frequency = 440 * Math.Pow(2, (midi - 69) / 12d);
+            windowLength = (int)Math.Ceiling(Math.Clamp(3 / frequency, .015, PitchWindowSeconds) * _sampleRate);
+            maxLag = (int)Math.Min(_maxLag, Math.Ceiling(2 * _analysisRate / frequency) + 1);
+        }
+        var pitchWindow = _window.AsSpan(^windowLength);
         double sum = 0;
         double sumOfSquares = 0;
         foreach (var sample in pitchWindow)
@@ -128,7 +145,8 @@ public sealed class PitchAnalyzer
         }
 
         // Average adjacent samples before decimating to reduce high-frequency aliasing.
-        for (var index = 0; index < _samples.Length; index++)
+        var sampleCount = pitchWindow.Length / _decimation;
+        for (var index = 0; index < sampleCount; index++)
         {
             double average = 0;
             for (var offset = 0; offset < _decimation; offset++)
@@ -136,7 +154,7 @@ public sealed class PitchAnalyzer
             _samples[index] = average / _decimation;
         }
 
-        var reading = new AudioAnalysisFrame(levelDbfs, FindPitch(1 - settings.MinimumConfidence)) { RingingNote = ringing };
+        var reading = new AudioAnalysisFrame(levelDbfs, FindPitch(1 - settings.MinimumConfidence, sampleCount, maxLag)) { RingingNote = ringing };
         if (expectedChord is { AllowsMutedStrum: true, IsOctave: false } mutedChord && MatchesShortChord(mutedChord, power, gatePower))
             reading = reading with { Chord = mutedChord };
         return reading;
@@ -153,13 +171,13 @@ public sealed class PitchAnalyzer
         return _shortChordDetector.Matches(_window.AsSpan(^length), chord, power, gatePower);
     }
 
-    private PitchEstimate? FindPitch(double maximumDifference)
+    private PitchEstimate? FindPitch(double maximumDifference, int sampleCount, int maxLag)
     {
         // YIN cumulative mean-normalized difference, using the same number of comparisons for every lag.
         _difference[0] = 1;
-        var comparedSamples = _samples.Length - _maxLag;
+        var comparedSamples = sampleCount - maxLag;
         double runningSum = 0;
-        for (var lag = 1; lag <= _maxLag; lag++)
+        for (var lag = 1; lag <= maxLag; lag++)
         {
             double difference = 0;
             for (var index = 0; index < comparedSamples; index++)
@@ -172,7 +190,7 @@ public sealed class PitchAnalyzer
             _difference[lag] = runningSum > 0 ? difference * lag / runningSum : 1;
         }
 
-        for (var lag = _minLag; lag < _maxLag; lag++)
+        for (var lag = _minLag; lag < maxLag; lag++)
         {
             var left = _difference[lag - 1];
             var center = _difference[lag];

@@ -13,6 +13,7 @@ public readonly record struct PitchEstimate(double FrequencyHz, double Confidenc
 
 public readonly record struct AudioAnalysisFrame(double LevelDbfs, PitchEstimate? Pitch, bool HasAttack = false)
 {
+    internal bool UsesBendWindow { get; init; }
     public int? SamplesSinceAttack { get; init; }
     public ChordTarget? Chord { get; init; }
     public RingingNoteReading? RingingNote { get; init; }

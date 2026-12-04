@@ -310,6 +310,7 @@ public sealed partial class MainView
         var input = session.InputReading;
         PracticeInputLevel.Value = Math.Clamp(input?.LevelDbfs ?? -90, -90, 0);
         var heard = onnx ? session.HeardBasicPitch :
+            input?.Chord is { } chord ? string.Join(" + ", chord.Pitches.Select(GuitarTuning.PitchName)) :
             input?.Pitch is { } reading && reading.Confidence >= _preferences.PitchSettings.MinimumConfidence ? reading.NoteName : null;
         PracticeHeardPitch.Text = T("PracticeLastHeard", DisplayAccidentals(heard ?? "—"));
         PracticeEngine.IsVisible = true;

@@ -13,7 +13,7 @@ internal sealed record AudioPracticeSetup(AudioInputDevice Device, int ChannelIn
     int InputLatencyMs = 0, bool RecordDiagnosticAudio = false, bool UseBasicPitch = false);
 internal readonly record struct AudioObservation(long Sequence, AudioAnalysisFrame? Reading, double CapturedAt,
     int Generation, double? AttackAt = null, bool CaptureGap = false);
-internal sealed record AudioTarget(ChordTarget? Chord, RingingNoteTarget? RingingNote);
+internal sealed record AudioTarget(ChordTarget? Chord, RingingNoteTarget? RingingNote, long? BendMidi = null);
 
 internal interface IAudioInput
 {

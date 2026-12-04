@@ -366,12 +366,13 @@ internal static class GuitarProImporter
                     throw new InvalidDataException(T("Доріжка містить ноти поза межами табулатури."));
 
                 var harmonicMidi = NaturalHarmonicMidi(note);
+                var unsupportedHarmonic = note.HarmonicType != HarmonicType.None && harmonicMidi is null;
                 var bend = ReadBend(note.BendPoints);
                 var bendSkipReason = BendSkipReason(note, bend);
                 yield return new TabNote(start, TablatureTrack.StringCount + 1 - (int)note.String, (int)note.Fret, duration)
                 {
                     IsGraceNote = isGraceNote,
-                    UnsupportedTechnique = TechniqueRequiringSkip(note, harmonicMidi, bendSkipReason),
+                    UnsupportedTechnique = TechniqueRequiringSkip(note, unsupportedHarmonic, bendSkipReason),
                     IsDead = note.IsDead,
                     IsPalmMuted = note.IsPalmMute,
                     IsLetRing = note.IsLetRing,
@@ -386,6 +387,7 @@ internal static class GuitarProImporter
                     },
                     NaturalHarmonicMidi = harmonicMidi,
                     IsHarmonic = note.HarmonicType != HarmonicType.None,
+                    IsUnsupportedHarmonic = unsupportedHarmonic && bendSkipReason is null && note.Beat.WhammyBarType == WhammyType.None,
                     IsUnsupportedBend = bendSkipReason is not null && note.Beat.WhammyBarType == WhammyType.None,
                     Bend = bend,
                     BendPlayback = ReadBendPlayback(note.BendPoints),
@@ -535,13 +537,13 @@ internal static class GuitarProImporter
         return null;
     }
 
-    private static string? TechniqueRequiringSkip(Note note, int? harmonicMidi, string? bendSkipReason)
+    private static string? TechniqueRequiringSkip(Note note, bool unsupportedHarmonic, string? bendSkipReason)
     {
         if (note.Beat.WhammyBarType != WhammyType.None)
             return T("тремоло-важіль");
         if (bendSkipReason is not null)
             return bendSkipReason;
-        if (note.HarmonicType != HarmonicType.None && harmonicMidi is null)
+        if (unsupportedHarmonic)
             return T("флажолет");
         return null;
     }

@@ -76,6 +76,8 @@
   <data name="BendPitchSequence" xml:space="preserve"><value>Bend {0} tones · string {1}, {2}</value></data>
   <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>pitch outside the detection range</value></data>
   <data name="Harmonic" xml:space="preserve"><value>harmonic</value></data>
+  <data name="PartialHarmonicPrompt" xml:space="preserve"><value>This harmonic is enough · {0}, lightly touch string {1} above fret {2}</value></data>
+  <data name="PartialHarmonicNotePrompt" xml:space="preserve"><value>This note is enough · {0}, string {1}, {2}</value></data>
   <data name="MutedSingleString" xml:space="preserve"><value>Muted strike · lightly touch string {0} and strike it</value></data>
   <data name="TiedContinuation" xml:space="preserve"><value>tied continuation</value></data>
   <data name="Home" xml:space="preserve"><value>Home</value></data>

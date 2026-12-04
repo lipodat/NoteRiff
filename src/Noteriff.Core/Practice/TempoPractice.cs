@@ -66,7 +66,7 @@ public sealed class TempoPractice
         return CountInAtPosition(position, pulses);
     }
 
-    public void AdvanceTo(double time, Action<TempoResult> report, bool audioGap = false)
+    public void AdvanceTo(double time, Action<TempoResult> report, bool audioGap = false, double? attackTime = null)
     {
         if (IsPaused)
             return;
@@ -76,7 +76,7 @@ public sealed class TempoPractice
         {
             if (audioGap && _position >= EarliestOnset())
                 _interrupted = true;
-            if (_position < Deadline())
+            if (_position < Deadline(attackTime))
                 break;
 
             if (!_matched)
@@ -146,8 +146,11 @@ public sealed class TempoPractice
         ClearPendingAudio();
     }
 
-    public void SetSpeedAtRepeat(double speedPercent) =>
+    public void SetSpeedAtRepeat(double speedPercent)
+    {
         SpeedPercent = Math.Clamp(speedPercent, MinimumSpeedPercent, MaximumSpeedPercent);
+        _recognizer.BendSpeed = Speed;
+    }
 
     public void TogglePause(double time)
     {
@@ -157,7 +160,7 @@ public sealed class TempoPractice
         _pendingAttackOffset = null;
     }
 
-    private double Deadline()
+    private double Deadline(double? attackTime = null)
     {
         var note = _cursor.Current;
         var onset = SecondsAt(note.Beat);
@@ -170,7 +173,14 @@ public sealed class TempoPractice
             return deadline;
 
         var next = SecondsAt(nextBeat);
-        return Math.Min(deadline, next - EarlyAllowance(next - onset));
+        var nextWindow = next - EarlyAllowance(next - onset);
+        if (_cursor.BendTargets.Count == 0 || _matched ||
+            attackTime is double attack && PositionAt(attack) >= nextWindow)
+            return Math.Min(deadline, nextWindow);
+
+        // Without a new attack, a window can still contain the end of the release after the next beat starts.
+        var tail = _recognizer.IsFinishingBendRelease ? PitchAnalyzer.BendFrameIntervalSeconds * Speed : 0;
+        return Math.Min(deadline, next + tail);
     }
 
     // Give players more time to strike and settle a note at reduced practice speed.

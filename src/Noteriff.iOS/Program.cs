@@ -12,7 +12,21 @@ internal static class Program
 }
 
 [Register("AppDelegate")]
-public sealed partial class AppDelegate : AvaloniaAppDelegate<NoteriffApplication>
+public sealed partial class AppDelegate : UIResponder, IUIApplicationDelegate
+{
+    // UIKit creates this delegate. Construct Avalonia's generic delegate from managed code.
+    private readonly AvaloniaBootstrap _avalonia = new();
+
+    [Export("application:didFinishLaunchingWithOptions:")]
+    public bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions) =>
+        _avalonia.FinishedLaunching(application, launchOptions);
+
+    [Export("application:configurationForConnectingSceneSession:options:")]
+    public UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session, UISceneConnectionOptions options) =>
+        _avalonia.GetConfiguration(application, session, options);
+}
+
+internal sealed class AvaloniaBootstrap : AvaloniaAppDelegate<NoteriffApplication>
 {
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {

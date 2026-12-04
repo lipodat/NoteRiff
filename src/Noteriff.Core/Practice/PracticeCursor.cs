@@ -9,7 +9,8 @@ public sealed class PracticeCursor
 
     private readonly record struct Step(int Index, TabNote Note, long[] Pitches, ChordTarget? Chord, string? UnsupportedTechnique,
         bool IsUnison = false, bool IsMixedStrum = false, RingingNoteTarget? RingingNote = null, bool RepeatsRingingPitch = false,
-        IReadOnlyList<double>? BendTargets = null, bool IsBendChord = false);
+        IReadOnlyList<double>? BendTargets = null, bool IsBendChord = false,
+        IReadOnlyList<double>? BendHolds = null, int? BendTailId = null, bool IsPartialHarmonic = false);
     private readonly Step[] _steps;
     private int _position;
     private int _firstStep;
@@ -26,6 +27,7 @@ public sealed class PracticeCursor
         {
             var beat = exercise.Notes[index].Beat;
             var firstIndex = -1;
+            TabNote? bendContinuation = null;
             attacks.Clear();
             do
             {
@@ -34,6 +36,15 @@ public sealed class PracticeCursor
                     firstIndex = index - 1;
                 if (note.IsPracticeAttack)
                     attacks.Add(note);
+                else if (note is { IsTieContinuation: true, IsGraceNote: false, UnsupportedTechnique: null, IsDead: false } &&
+                    note.TieOriginId is int tieOrigin && steps.Count > 0 &&
+                    steps[^1] is { BendHolds: not null, UnsupportedTechnique: null } previous &&
+                    (previous.BendTailId == tieOrigin || previous.Note.SourceId == tieOrigin) &&
+                    note.StringNumber == previous.Note.StringNumber && note.Fret == previous.Note.Fret &&
+                    Math.Abs(note.Beat - previous.Note.Beat - previous.Note.Duration) < 1e-9)
+                {
+                    bendContinuation = note;
+                }
                 else if (note is { IsTieContinuation: true, IsGraceNote: false } &&
                     ringing[note.StringNumber - 1] is { } held &&
                     held.Fret == note.Fret && note.Beat <= held.Beat + held.Duration + 1e-9)
@@ -44,11 +55,27 @@ public sealed class PracticeCursor
             } while (index < exercise.Notes.Count && exercise.Notes[index].Beat == beat);
 
             if (attacks.Count == 0)
+            {
+                if (bendContinuation is { } continuation)
+                {
+                    var previous = steps[^1];
+                    var joined = JoinBend(previous.Note, continuation);
+                    var (joinedTargets, joinedHolds) = GetTimedBend(exercise.Tempo, joined);
+                    steps[^1] = previous with
+                    {
+                        Note = joined, BendTargets = joinedTargets, BendHolds = joinedHolds, BendTailId = continuation.SourceId
+                    };
+                }
                 continue;
+            }
 
             var mutedOnly = attacks.All(note => note.IsDead);
             var mixed = !mutedOnly && attacks.Any(note => note.IsDead);
-            IReadOnlyList<TabNote> targets = mixed ? attacks.Where(note => !note.IsDead).ToArray() : attacks;
+            var partialHarmonic = !mutedOnly && !mixed && attacks.Count == 2 &&
+                attacks.Count(note => note.IsUnsupportedHarmonic) == 1 &&
+                attacks.Any(note => note is { IsUnsupportedHarmonic: false, UnsupportedTechnique: null, Bend: null });
+            IReadOnlyList<TabNote> targets = partialHarmonic ? attacks.Where(note => !note.IsUnsupportedHarmonic).ToArray()
+                : mixed ? attacks.Where(note => !note.IsDead).ToArray() : attacks;
             var bendChord = targets.Count > 1 && targets.Any(note => note.Bend is not null);
             // The chord detector checks the opening voicing at semitone resolution.
             var pitches = targets.Select(note => bendChord ? BendOpeningMidi(exercise, note) : exercise.MidiPitch(note))
@@ -59,11 +86,13 @@ public sealed class PracticeCursor
             if (bendChord && chord is { AllowsMutedStrum: false })
                 chord = WithBentVoicings(chord, exercise, targets);
             var singleTarget = canMatchTogether && !mutedOnly && pitches.All(pitch => pitch == pitches[0]);
-            var unsupported = attacks.Count > 1 && chord is null && !singleTarget ? "акорд" : targets[0].UnsupportedTechnique;
+            var unsupported = !partialHarmonic && attacks.Count > 1 && chord is null && !singleTarget
+                ? "акорд" : targets[0].UnsupportedTechnique;
             var target = targets[0];
             RingingNoteTarget? ringingNote = null;
             var repeatsRingingPitch = false;
-            if (attacks.Count == 1 && !mutedOnly && unsupported is null && target.Bend is null && target.NaturalHarmonicMidi is null)
+            if ((attacks.Count == 1 || partialHarmonic) && !mutedOnly && unsupported is null &&
+                target.Bend is null && target.NaturalHarmonicMidi is null)
             {
                 var pitch = pitches[0];
                 var otherStringRinging = false;
@@ -117,11 +146,14 @@ public sealed class PracticeCursor
                 }
             }
 
-            steps.Add(new Step(firstIndex, targets[0], pitches, chord, unsupported,
+            var (bendTargets, bendHolds) = attacks.Count == 1 && !mutedOnly && target.Bend is not null
+                ? GetTimedBend(exercise.Tempo, target) : (null, null);
+            steps.Add(new Step(firstIndex, target, pitches, chord, unsupported,
                 IsUnison: singleTarget && !mixed, IsMixedStrum: mixed && unsupported is null,
                 RingingNote: ringingNote, RepeatsRingingPitch: repeatsRingingPitch,
-                BendTargets: targets.Count == 1 && !mutedOnly ? GetBendTargets(target) : null,
-                IsBendChord: bendChord && unsupported is null));
+                BendTargets: bendTargets ?? (targets.Count == 1 && !mutedOnly ? GetBendTargets(target) : null),
+                IsBendChord: bendChord && unsupported is null, BendHolds: bendHolds, BendTailId: target.SourceId,
+                IsPartialHarmonic: partialHarmonic));
             foreach (var attack in attacks)
                 ringing[attack.StringNumber - 1] = attack is { IsDead: false, Bend: null, UnsupportedTechnique: null }
                     ? attack : null;
@@ -142,12 +174,14 @@ public sealed class PracticeCursor
     public ChordTarget? Chord => _steps[_position].Chord;
     public bool IsSingleMutedNote => Current.IsDead && Chord is null && UnsupportedTechnique is null;
     public IReadOnlyList<double> BendTargets => _steps[_position].BendTargets ?? [];
+    internal IReadOnlyList<double>? BendHolds => _steps[_position].BendHolds;
     public bool IsBendChord => _steps[_position].IsBendChord;
     // The notes before A were not played in this pass.
     public RingingNoteTarget? RingingNote => LoopBeats is not null && _position == _firstStep ? null : _steps[_position].RingingNote;
     internal bool RepeatsRingingPitch => _steps[_position].RepeatsRingingPitch;
     public bool IsUnison => _steps[_position].IsUnison;
     public bool IsMixedStrum => _steps[_position].IsMixedStrum;
+    public bool IsPartialHarmonic => _steps[_position].IsPartialHarmonic;
     public string? UnsupportedTechnique => _steps[_position].UnsupportedTechnique;
     public (double Start, double End)? LoopBeats { get; private set; }
 
@@ -156,6 +190,9 @@ public sealed class PracticeCursor
         _steps[_position - 1] is { Pitches.Length: 1 } previous && AttackPitches.Length == 1 &&
         previous.Note.StringNumber != Current.StringNumber && previous.Pitches[0] == AttackPitches[0];
     public bool CanMoveNext => _position < LastStep;
+    internal bool IsRepeatedChord => Chord is { IsOctave: false } chord &&
+        (CanMovePrevious && _steps[_position - 1].Chord is { } previous && chord.Pitches.SequenceEqual(previous.Pitches) ||
+         CanMoveNext && _steps[_position + 1].Chord is { } next && chord.Pitches.SequenceEqual(next.Pitches));
     internal double? NextBeat => CanMoveNext ? _steps[_position + 1].Note.Beat : null;
     internal double? PreviousBeat => CanMovePrevious ? _steps[_position - 1].Note.Beat : null;
     private double CurrentMeasureStart => Track.MeasureBoundary(Track.MeasureAt(Current.Beat));
@@ -255,7 +292,17 @@ public sealed class PracticeCursor
             ? pitches.Distinct()
             : pitches.DistinctBy(pitch => pitch % 12);
         var targetPitches = required.Select(pitch => (int)pitch).ToArray();
-        return targetPitches.Length >= 2 ? new ChordTarget(targetPitches) { AllowsMutedStrum = mutedOnly } : null;
+        if (targetPitches.Length < 2)
+            return null;
+
+        var root = targetPitches[0];
+        var hasDoubledRootAndUpperThird = !mutedOnly && targetPitches.Length == 3 && pitches.Contains(root + 12) &&
+            targetPitches.Contains(root + 16) && targetPitches.Any(pitch => (pitch - root) % 12 == 7);
+        return new ChordTarget(targetPitches)
+        {
+            AllowsMutedStrum = mutedOnly,
+            MajorThirdOverDoubledRoot = hasDoubledRootAndUpperThird ? root + 16 : null
+        };
     }
 
     private static long BendOpeningMidi(TablatureTrack track, TabNote note) => track.MidiPitch(note) +
@@ -286,6 +333,52 @@ public sealed class PracticeCursor
         var ratio = Math.Pow(2, (pitch - lower) / 12.0);
         var harmonic = Math.Round(ratio);
         return harmonic >= 2 && Math.Abs(12 * Math.Log2(ratio / harmonic)) <= 0.5;
+    }
+
+    private static TabNote JoinBend(TabNote start, TabNote continuation)
+    {
+        var duration = continuation.Beat + continuation.Duration - start.Beat;
+        var offset = continuation.Beat - start.Beat;
+        var opening = start.BendPlayback!;
+        var ending = continuation.BendPlayback is { Count: > 0 } curve ? curve : [(0, opening[^1].Semitones)];
+        return start with
+        {
+            Duration = duration,
+            BendPlayback = opening.Select(point => (point.Progress * start.Duration / duration, point.Semitones))
+                .Append((offset / duration, opening[^1].Semitones))
+                .Append((offset / duration, ending[0].Semitones))
+                .Concat(ending.Select(point => ((offset + point.Progress * continuation.Duration) / duration, point.Semitones)))
+                .ToArray()
+        };
+    }
+
+    private static (double[]? Targets, double[]? Holds) GetTimedBend(TempoMap tempo, TabNote note)
+    {
+        if (note.BendPlayback is not { Count: > 0 } points)
+            return (null, null);
+
+        var targets = new List<double>();
+        var holds = new List<double>();
+        for (var first = 0; first < points.Count;)
+        {
+            var last = first;
+            var pitch = points[first].Semitones;
+            while (last + 1 < points.Count && points[last + 1].Semitones == pitch)
+                last++;
+
+            var start = first == 0 ? 0 : points[first].Progress;
+            var end = last == points.Count - 1 ? 1 : points[last].Progress;
+            var hold = tempo.SecondsAt(note.Beat + end * note.Duration) -
+                tempo.SecondsAt(note.Beat + start * note.Duration);
+            if (first == 0 || last == points.Count - 1 || hold >= PitchAnalyzer.PitchWindowSeconds ||
+                (pitch > points[first - 1].Semitones) != (points[last + 1].Semitones > pitch))
+            {
+                targets.Add(pitch);
+                holds.Add(hold);
+            }
+            first = last + 1;
+        }
+        return (targets.ToArray(), holds.ToArray());
     }
 
     private static IReadOnlyList<double>? GetBendTargets(TabNote note)

@@ -49,7 +49,7 @@ internal sealed class BrowserAudioInput : IAudioInput
             var firstSample = Now - samples.Length / (double)sampleRate;
             for (var index = 0; index < samples.Length; index++)
             {
-                if (_analyzer.AddSample((float)samples[index], _settings, _target?.Chord, _target?.RingingNote) is not { } reading)
+                if (_analyzer.AddSample((float)samples[index], _settings, _target?.Chord, _target?.RingingNote, _target?.BendMidi) is not { } reading)
                     continue;
 
                 LatestReading = reading;

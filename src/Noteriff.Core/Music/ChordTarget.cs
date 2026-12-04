@@ -21,13 +21,15 @@ public sealed record ChordTarget
     public bool AllowsMutedStrum { get; init; }
     internal ChordTone[]? BendOpening { get; init; }
     internal ChordTone[]? BendPeak { get; init; }
+    internal int? MajorThirdOverDoubledRoot { get; init; }
     public bool AcceptsBendPeak => !IsOctave && BendPeak is not null;
     internal bool CanUseShortWindow { get; }
     public bool IsOctave => Pitches.Count == 2 && UpperMidi - LowerMidi == 12;
     public bool IsPowerChord => Pitches.Count == 2 && UpperMidi - LowerMidi is 5 or 7;
 
     public bool Equals(ChordTarget? other) => other is not null &&
-        AllowsMutedStrum == other.AllowsMutedStrum && Pitches.SequenceEqual(other.Pitches) &&
+        AllowsMutedStrum == other.AllowsMutedStrum && MajorThirdOverDoubledRoot == other.MajorThirdOverDoubledRoot &&
+        Pitches.SequenceEqual(other.Pitches) &&
         (BendOpening ?? []).SequenceEqual(other.BendOpening ?? []) &&
         (BendPeak ?? []).SequenceEqual(other.BendPeak ?? []);
 
@@ -35,6 +37,7 @@ public sealed record ChordTarget
     {
         var hash = new HashCode();
         hash.Add(AllowsMutedStrum);
+        hash.Add(MajorThirdOverDoubledRoot);
         foreach (var pitch in Pitches)
             hash.Add(pitch);
         foreach (var tone in BendOpening ?? [])

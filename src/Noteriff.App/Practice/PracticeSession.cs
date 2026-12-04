@@ -29,6 +29,7 @@ internal sealed class PracticeSession(
     private UInt128 _previousBasicPitchActive;
     private UInt128 _heardBasicPitch;
     private readonly Queue<BasicPitchFrame> _recentOnsets = [];
+    private readonly Queue<double> _acousticAttacks = [];
 
     public Exception? Failure => audio.Failure;
     public AudioAnalysisFrame? InputReading => audio.LatestReading;
@@ -46,7 +47,9 @@ internal sealed class PracticeSession(
     public PracticeSummary Summary { get; } = new(cursor.Track);
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
     private static AudioTarget? TargetFor(PracticeCursor cursor) =>
-        cursor.Chord is null && cursor.RingingNote is null ? null : new(cursor.Chord, cursor.RingingNote);
+        cursor.Chord is not null || cursor.RingingNote is not null ? new(cursor.Chord, cursor.RingingNote)
+        : cursor.BendTargets.Count > 0 && !cursor.IsMixedStrum ? new(null, null, cursor.Track.MidiPitch(cursor.Current))
+        : null;
 
     public static async Task<PracticeSession> StartAsync(
         IAudioInput input, PracticeCursor cursor, AudioPracticeSetup setup, ILogger logger, double? speedPercent,
@@ -120,6 +123,7 @@ internal sealed class PracticeSession(
             if (reset)
             {
                 practice.ClearPendingAudio();
+                _acousticAttacks.Clear();
                 _previousHarmonicMidi = null;
                 if (!practice.IsPaused && interrupted)
                     Summary.Record(cursor.Current.Beat, PracticeOutcome.Interrupted);
@@ -129,6 +133,14 @@ internal sealed class PracticeSession(
             var expectedIndex = cursor.Index;
             var expectedChord = cursor.Chord;
             var basicPitchCurrent = BasicPitchActive && practice.SupportsBasicPitch;
+            if (BasicPitchActive && observation.Reading is { HasAttack: true })
+            {
+                var attackAt = observation.AttackAt ?? observation.CapturedAt;
+                _acousticAttacks.Enqueue(attackAt);
+                // Keep enough history for the model's buffered frames.
+                while (_acousticAttacks.TryPeek(out var oldest) && attackAt - oldest > 2)
+                    _acousticAttacks.Dequeue();
+            }
             var matched = (!BasicPitchActive || observation.CapturedAt > _basicPitchAfter) &&
                 (!basicPitchCurrent || expected.Legato is not null) &&
                 observation.Reading is { } reading && practice.Observe(reading);
@@ -187,19 +199,29 @@ internal sealed class PracticeSession(
 
             var expected = cursor.Current;
             var expectedChord = cursor.Chord;
+            var acousticAttack = practice.RequiresAcousticChordAttack ? FindAcousticAttack(frame.CapturedAt) : null;
             var matched = practice.ObserveBasicPitch(frame.Active, onsets,
-                !frameGap && frame.CapturedAt - _basicPitchAfter <= .75 ? freshPitches : 0);
+                !frameGap && frame.CapturedAt - _basicPitchAfter <= .75 ? freshPitches : 0,
+                hasAcousticAttack: acousticAttack.HasValue);
             if (frame.Onsets != 0 || matched)
                 log.RecordBasicPitch(frame, cursor.Track.MeasureAt(expected.Beat) + 1, expected, matched);
             if (matched)
             {
-                accepted = AcceptWait(expected, expectedChord, frame.CapturedAt);
+                accepted = AcceptWait(expected, expectedChord, Math.Max(frame.CapturedAt, acousticAttack ?? frame.CapturedAt));
                 return true;
             }
         }
 
         accepted = default;
         return false;
+    }
+
+    private double? FindAcousticAttack(double frameTime)
+    {
+        foreach (var attack in _acousticAttacks)
+            if (attack > _basicPitchAfter && frameTime - attack is >= -.035 and <= .12)
+                return attack;
+        return null;
     }
 
     private AcceptedPracticeNote AcceptWait(TabNote note, ChordTarget? chord, double capturedAt)
@@ -261,14 +283,14 @@ internal sealed class PracticeSession(
             report(result);
         }
 
-        bool Advance(double time, bool audioGap = false)
+        bool Advance(double time, bool audioGap = false, double? attackTime = null)
         {
             if (audioGap)
                 _autoTempo.Interrupt();
             var previousIndex = cursor.Index;
             var wasScoring = tempo.IsScoring;
             var previousLoops = tempo.CompletedLoops;
-            tempo.AdvanceTo(time, Report, audioGap);
+            tempo.AdvanceTo(time, Report, audioGap, attackTime);
             if (tempo.CompletedLoops != previousLoops)
             {
                 var pass = ResetAtLoopStart();
@@ -291,14 +313,15 @@ internal sealed class PracticeSession(
             if (reset)
                 tempo.ClearPendingAudio();
             _tempoScoredThrough = capturedAt;
-            if (Advance(capturedAt, interrupted))
+            var attackTime = observation.AttackAt - inputLatencySeconds;
+            if (Advance(capturedAt, interrupted, attackTime))
                 continue;
 
             if (!tempo.IsScoring)
                 continue;
 
             var expected = cursor.Current;
-            var matched = observation.Reading is { } reading && tempo.Observe(reading, observation.AttackAt - inputLatencySeconds);
+            var matched = observation.Reading is { } reading && tempo.Observe(reading, attackTime);
             if (matched)
             {
                 Summary.Record(expected.Beat, PracticeOutcome.Accepted, tempo.AcceptedAttackOffsetSeconds);
@@ -339,6 +362,7 @@ internal sealed class PracticeSession(
         audio.ResetAnalysis();
         _basicPitchAfter = Now;
         _recentOnsets.Clear();
+        _acousticAttacks.Clear();
         return pass;
     }
 
@@ -354,6 +378,7 @@ internal sealed class PracticeSession(
     private void DiscardQueuedObservations()
     {
         ClearHarmonicFeedback();
+        _acousticAttacks.Clear();
         _heardBasicPitch = 0;
         HeardBasicPitch = null;
         while (audio.TryReadObservation(out var observation))

@@ -16,6 +16,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
     private int _bendStage;
     private int _missingBendFrames;
     private double? _lastBendMidi;
+    internal double BendSpeed { get; set; } = 1;
     private int _framesSinceMutedAttack;
     private bool _heardPitchAfterMutedAttack;
     private UInt128 _legatoSource;
@@ -26,7 +27,19 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
     public bool RequiresAttack =>
         _requiresAttack || cursor.IsUnison || cursor.IsMixedStrum || cursor.RepeatsRingingPitch ||
         cursor.RingingNote?.RequiresNewPluck == true || cursor.IsSingleMutedNote || cursor.Chord?.AllowsMutedStrum == true;
-    public bool WaitingForAttack => RequiresAttack && _bendStage == 0 && _attackFramesLeft == 0;
+    public bool WaitingForAttack => RequiresAttack && _bendStage == 0 && _attackFramesLeft == 0 &&
+        (cursor.BendTargets.Count == 0 || _matchingFrames == 0);
+    internal bool IsFinishingBendRelease
+    {
+        get
+        {
+            var targets = cursor.BendTargets;
+            return _bendStage > 0 && _bendStage == targets.Count - 1 &&
+                targets[^2] > targets[^1] && BendFramesRequired(targets.Count) == 1 &&
+                _lastBendMidi is double sounding &&
+                sounding - cursor.Track.MidiPitch(cursor.Current) <= (targets[^2] + targets[^1]) / 2;
+        }
+    }
 
     public bool Observe(AudioAnalysisFrame reading)
     {
@@ -45,7 +58,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
                 cursor.Current.NaturalHarmonicMidi is not null ||
                 (cursor.Current.Legato is not null && cursor.AttackPitches.Length != 1) || cursor.IsBendChord ||
                 cursor.IsSingleMutedNote || cursor.IsMixedStrum ||
-                cursor.Chord is { AllowsMutedStrum: true } or { IsOctave: true })
+                cursor.Chord is { AllowsMutedStrum: true } or { IsOctave: true } or { MajorThirdOverDoubledRoot: not null })
                 return 0;
             if (cursor.Chord is not { } chord)
                 return PitchBit(cursor.Track.MidiPitch(cursor.Current));
@@ -63,11 +76,12 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
     }
 
     public bool SupportsBasicPitch => BasicPitchTarget != 0;
+    public bool RequiresAcousticChordAttack => cursor.IsRepeatedChord;
 
-    public bool ObserveBasicPitch(UInt128 active, UInt128 onsets, UInt128 freshPitches = default)
+    public bool ObserveBasicPitch(UInt128 active, UInt128 onsets, UInt128 freshPitches = default, bool hasAcousticAttack = false)
     {
         var target = BasicPitchTarget;
-        if (IsPaused || IsComplete || target == 0)
+        if (IsPaused || IsComplete || target == 0 || RequiresAcousticChordAttack && !hasAcousticAttack)
             return false;
 
         if ((active & target) != target)
@@ -121,7 +135,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         var chord = cursor.Chord;
         var midi = chord?.LowerMidi ?? (cursor.IsBendChord ? cursor.AttackPitches[0] : cursor.Track.MidiPitch(cursor.Current));
         var targets = cursor.BendTargets;
-        if (_bendStage > 0 && reading.HasAttack && !ContinuesBendRise(reading.Pitch, midi, targets))
+        if (_bendStage > 0 && reading.HasAttack && !ContinuesBend(reading.Pitch, midi, targets))
             ClearPendingAudio();
 
         var spectral = reading.RingingNote;
@@ -153,18 +167,21 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
                 ReferenceEquals(ringing.Target, cursor.RingingNote) && matcher.IsWithinTolerance(cents);
             if (ringingPluck || reading.HasAttack)
                 _attackFramesLeft = AttackWindowFrames;
-            if (_attackFramesLeft == 0)
+            // A confirmed onset can lead into a written hold longer than the attack window.
+            if (targets.Count == 0 || _matchingFrames == 0)
             {
-                _matchingFrames = 0;
-                return false;
+                if (_attackFramesLeft == 0)
+                {
+                    _matchingFrames = 0;
+                    return false;
+                }
+                _attackFramesLeft--;
             }
-
-            _attackFramesLeft--;
         }
 
         var isPolyphonic = chord is { IsOctave: false };
         return targets.Count > 0
-            ? ObserveBend(reading.Pitch, midi, targets)
+            ? ObserveBend(reading, midi, targets)
             : ObservePitch(reading, chord, midi, isPolyphonic, freshSpectralPitch);
     }
 
@@ -176,7 +193,9 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         var previousWasSingleMuted = cursor.IsSingleMutedNote;
         var previousNeededLocalPluck = cursor.RingingNote?.RequiresNewPluck == true;
         var midi = previousChord?.LowerMidi ?? cursor.Track.MidiPitch(cursor.Current);
-        var bendEnd = cursor.BendTargets is { Count: > 0 } bendTargets ? midi + bendTargets[^1] : midi;
+        var bendTargets = cursor.BendTargets;
+        var bendEnd = bendTargets.Count > 0 ? midi + bendTargets[^1] : midi;
+        var lastBendMidi = _lastBendMidi;
         var previousPitches = cursor.AttackPitches;
         IsComplete = !cursor.MoveNext();
         var nextChord = cursor.Chord;
@@ -197,7 +216,28 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         }
 
         var nextMidi = nextChord?.LowerMidi ?? (cursor.IsBendChord ? cursor.AttackPitches[0] : cursor.Track.MidiPitch(cursor.Current));
-        var nextPitch = nextMidi + (cursor.BendTargets is { Count: > 0 } nextTargets ? nextTargets[0] : 0);
+        var nextTargets = cursor.BendTargets;
+        var nextPitch = nextMidi + (nextTargets.Count > 0 ? nextTargets[0] : 0);
+        if (!IsComplete && bendTargets.Count > 0 && nextTargets.Count > 0 &&
+            previousNote.StringNumber == cursor.Current.StringNumber)
+        {
+            var linked = previousNote.SourceId is int source && cursor.Current.Legato?.SourceNoteId == source;
+            // A new prebend can release the pitch already ringing across the beat boundary.
+            var releasesHeldBend = previousNote.Fret == cursor.Current.Fret && bendEnd == nextPitch &&
+                Math.Abs(previousNote.Beat + previousNote.Duration - cursor.Current.Beat) < 1e-9 &&
+                nextTargets.Count > 1 && nextTargets[0] > nextTargets[1];
+            var continues = matched && (linked || releasesHeldBend);
+            _requiresAttack = !continues;
+            if (continues && nextTargets.Count > 1 && lastBendMidi is double sounding &&
+                BendFramesRequired(nextTargets.Count) == 1 &&
+                IsNearBendTarget(sounding - nextPitch, Math.Abs(nextTargets[1] - nextTargets[0])))
+            {
+                _bendStage = 1;
+                _lastBendMidi = sounding;
+            }
+            return;
+        }
+
         _requiresAttack = !IsComplete && (previousWasSingleMuted || previousNeededLocalPluck && cursor.RingingNote is null ||
             bendEnd == nextPitch ||
             nextPitch == Math.Truncate(nextPitch) && previousPitches.Contains((long)nextPitch));
@@ -253,19 +293,24 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
             _framesSinceMutedAttack == 3 && !_heardPitchAfterMutedAttack;
     }
 
-    private bool ContinuesBendRise(PitchEstimate? pitch, long midi, IReadOnlyList<double> targets)
+    private bool ContinuesBend(PitchEstimate? pitch, long midi, IReadOnlyList<double> targets)
     {
-        // Level changes can trigger another attack while the same bend is still rising.
+        // Level changes can trigger another attack while the string is still bending.
+        if (_lastBendMidi is not { } previous || pitch is not { } estimate || !matcher.TryGetMidi(estimate, out var sounding))
+            return false;
+        if (cursor.BendHolds is not null || IsShortBend())
+        {
+            return Math.Abs(sounding - previous) <= 2 * BendContinuitySemitones &&
+                IsInsideBendRange(sounding - midi, targets);
+        }
         return cursor.Current.Bend?.Motion == BendMotion.Rise && targets.Count == 2 &&
-            _lastBendMidi is { } previous && pitch is { } estimate && matcher.TryGetMidi(estimate, out var sounding) &&
-            Math.Abs(sounding - previous) <= BendContinuitySemitones &&
-            sounding >= midi + targets[0] &&
+            Math.Abs(sounding - previous) <= BendContinuitySemitones && sounding >= midi + targets[0] &&
             (sounding <= midi + targets[1] || matcher.IsWithinTolerance((sounding - midi - targets[1]) * 100));
     }
 
-    private bool ObserveBend(PitchEstimate? pitch, long midi, IReadOnlyList<double> targets)
+    private bool ObserveBend(AudioAnalysisFrame reading, long midi, IReadOnlyList<double> targets)
     {
-        if (pitch is not { } estimate || !matcher.TryGetMidi(estimate, out var soundingMidi))
+        if (reading.Pitch is not { } estimate || !matcher.TryGetMidi(estimate, out var soundingMidi))
         {
             _matchingFrames = 0;
             _lastBendMidi = null;
@@ -276,22 +321,42 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         }
 
         _missingBendFrames = 0;
+        var offset = soundingMidi - midi;
+        var adaptive = cursor.BendHolds is not null || IsShortBend();
+        if (adaptive && !IsInsideBendRange(offset, targets))
+        {
+            _bendStage = 0;
+            _matchingFrames = 0;
+            _lastBendMidi = null;
+            return false;
+        }
+        var previousPitch = _lastBendMidi;
         _lastBendMidi = soundingMidi;
-        var cents = (soundingMidi - midi - targets[_bendStage]) * 100;
+        var error = offset - targets[_bendStage];
         var hasPrevious = _bendStage > 0;
         var hasNext = _bendStage < targets.Count - 1;
         // Adjacent quarter-tone checkpoints must have distinct acceptance ranges.
         var distance = hasPrevious ? Math.Abs(targets[_bendStage] - targets[_bendStage - 1]) : double.PositiveInfinity;
         if (hasNext)
             distance = Math.Min(distance, Math.Abs(targets[_bendStage] - targets[_bendStage + 1]));
-        if (!matcher.IsWithinTolerance(cents) || Math.Abs(cents) > distance * 45)
+        var interval = reading.UsesBendWindow ? PitchAnalyzer.BendFrameIntervalSeconds : PitchAnalyzer.FrameIntervalSeconds;
+        var required = BendFramesRequired(targets.Count, interval);
+        // The first resolvable pitch can already be on the way up from the fret.
+        var heardRisingEntrance = adaptive && !hasPrevious && hasNext && required == 1 &&
+            targets[0] == 0 && error > 0 && error <= (targets[1] - targets[0]) * .45;
+        // A release can finish between observations, including just before the next pick.
+        var heardRelease = adaptive && hasPrevious && !hasNext && required == 1 &&
+            targets[_bendStage - 1] > targets[_bendStage] &&
+            error > 0 && error <= Math.Min(.60, distance * .30) &&
+            previousPitch is double previous && previous > soundingMidi &&
+            IsNearBendTarget(Math.Max(0, error - (previous - soundingMidi)), distance);
+        if (!IsNearBendTarget(error, distance) && !heardRisingEntrance && !heardRelease)
         {
             _matchingFrames = 0;
             return false;
         }
 
-        var requireStablePitch = !hasNext || (hasPrevious && cursor.Current.Bend?.Motion != BendMotion.Other);
-        if (requireStablePitch && !Confirm(cents))
+        if (required > 1 && !Confirm(error * 100, required))
             return false;
         if (!hasNext)
             return true;
@@ -300,11 +365,50 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         return false;
     }
 
-    private bool Confirm(double cents)
+    private bool IsNearBendTarget(double error, double distance) =>
+        matcher.IsWithinTolerance(error * 100) && Math.Abs(error) <= distance * .45;
+
+    private bool IsInsideBendRange(double offset, IReadOnlyList<double> targets)
+    {
+        var low = targets.Min();
+        var high = targets.Max();
+        return offset >= low && offset <= high ||
+            matcher.IsWithinTolerance((offset - Math.Clamp(offset, low, high)) * 100);
+    }
+
+    private bool IsShortBend()
+    {
+        var note = cursor.Current;
+        var tempo = cursor.Track.Tempo;
+        return (tempo.SecondsAt(note.Beat + note.Duration) - tempo.SecondsAt(note.Beat)) / BendSpeed <=
+            3 * PitchAnalyzer.PitchWindowSeconds;
+    }
+
+    private int BendFramesRequired(int count, double interval = PitchAnalyzer.FrameIntervalSeconds)
+    {
+        if (cursor.BendHolds is { } holds)
+        {
+            var hold = holds[_bendStage] / BendSpeed;
+            if (hold < PitchAnalyzer.PitchWindowSeconds)
+                return 1;
+
+            // Confirm part of the plateau and give its edges room to fall inside moving analysis windows.
+            return Math.Max(ConfirmationFrames, 1 + (int)((hold - PitchAnalyzer.PitchWindowSeconds) / (2 * interval)));
+        }
+        if (count > 1 && IsShortBend())
+            return 1;
+
+        return _bendStage == count - 1 || (_bendStage > 0 && cursor.Current.Bend?.Motion != BendMotion.Other)
+            ? ConfirmationFrames : 1;
+    }
+
+    private bool Confirm(double cents) => Confirm(cents, ConfirmationFrames);
+
+    private bool Confirm(double cents, int required)
     {
         _matchingFrames = _matchingFrames > 0 && Math.Abs(cents - _lastCents) <= 25 ? _matchingFrames + 1 : 1;
         _lastCents = cents;
-        return _matchingFrames >= ConfirmationFrames;
+        return _matchingFrames >= required;
     }
 
     public void SetPaused(bool paused)

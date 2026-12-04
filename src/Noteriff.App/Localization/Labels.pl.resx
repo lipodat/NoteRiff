@@ -76,6 +76,8 @@
   <data name="BendPitchSequence" xml:space="preserve"><value>Podciągnij o {0} · struna {1}, {2}</value></data>
   <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>dźwięk poza zakresem rozpoznawania</value></data>
   <data name="Harmonic" xml:space="preserve"><value>flażolet</value></data>
+  <data name="PartialHarmonicPrompt" xml:space="preserve"><value>Wystarczy flażolet {0} · lekko dotknij struny {1} nad progiem {2}</value></data>
+  <data name="PartialHarmonicNotePrompt" xml:space="preserve"><value>Wystarczy dźwięk {0} · struna {1}, {2}</value></data>
   <data name="MutedSingleString" xml:space="preserve"><value>Tłumione uderzenie · dotknij lekko struny {0} i uderz w nią</value></data>
   <data name="TiedContinuation" xml:space="preserve"><value>kontynuacja nuty po łuku</value></data>
   <data name="Home" xml:space="preserve"><value>Strona główna</value></data>

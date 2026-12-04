@@ -127,6 +127,150 @@ public sealed class WaitForNoteTests
         Assert.True(practice.Observe(ReadingAtMidi(62, -20)));
     }
 
+    [Fact]
+    public void AdjacentBendsAcceptPassingPitchesAndRequireAReattackAndAWrittenHold()
+    {
+        var (cursor, practice) = CreatePractice(
+            new TabNote(0, 3, 9, .25) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)] },
+            new TabNote(.25, 3, 9, .25) { Bend = new(2, BendMotion.RiseAndRelease), BendPlayback = [(0, 0), (.5, 2), (1, 0)] },
+            new TabNote(.5, 3, 9, .5) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (.4, 2), (1, 2)] });
+        practice.RequireFreshAttack();
+        var movingStart = ReadingAtMidi(64, 65);
+        var peak = ReadingAtMidi(66, -15);
+        var release = ReadingAtMidi(64, 15);
+
+        Assert.False(practice.Observe(movingStart with { HasAttack = true }));
+        Assert.True(practice.Observe(peak));
+        Assert.Equal(1, cursor.Index);
+        Assert.False(practice.Observe(movingStart));
+        Assert.False(practice.Observe(peak));
+        Assert.False(practice.Observe(release));
+
+        Assert.False(practice.Observe(movingStart with { HasAttack = true }));
+        Assert.False(practice.Observe(peak));
+        Assert.True(practice.Observe(release));
+        Assert.Equal(2, cursor.Index);
+
+        Assert.False(practice.Observe(movingStart with { HasAttack = true }));
+        Assert.False(practice.Observe(peak));
+        Assert.False(practice.Observe(peak));
+        Assert.True(practice.Observe(peak));
+        Assert.True(practice.IsComplete);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void ShortReleaseRejectsFlatUnderbentAndUnreleasedNotes(int height, bool returns)
+    {
+        var (_, practice) = CreatePractice(new TabNote(0, 3, 9, .25)
+        {
+            Bend = new(2, BendMotion.RiseAndRelease), BendPlayback = [(0, 0), (.5, 2), (1, 0)]
+        });
+        Assert.False(practice.Observe(ReadingAtMidi(64)));
+        Assert.False(practice.Observe(ReadingAtMidi(64 + height)));
+        Assert.False(practice.Observe(ReadingAtMidi(returns ? 64 : 66)));
+        Assert.False(practice.IsComplete);
+    }
+
+    [Fact]
+    public void AWrittenTieCanContinueTheBendWithoutAnotherAttack()
+    {
+        var (cursor, practice) = CreatePractice(
+            new TabNote(0, 3, 9, .25)
+            {
+                SourceId = 1, Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)]
+            },
+            new TabNote(.25, 3, 9, .25)
+            {
+                SourceId = 2, TieOriginId = 1, IsTieContinuation = true,
+                Bend = new(2, BendMotion.Other), BendPlayback = [(0, 2), (1, 0)]
+            });
+        practice.RequireFreshAttack();
+        Assert.Equal([0, 2, 0], cursor.BendTargets);
+        Assert.False(practice.Observe(ReadingAtMidi(64, 60) with { HasAttack = true }));
+        Assert.False(practice.Observe(ReadingAtMidi(66)));
+        Assert.True(practice.Observe(ReadingAtMidi(64, 15)));
+        Assert.True(practice.IsComplete);
+    }
+
+    [Fact]
+    public void LinkedBendsCanShareThePitchWhereTheirCurvesMeet()
+    {
+        var (_, practice) = CreatePractice(
+            new TabNote(0, 3, 9, .25) { SourceId = 1, Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)] },
+            new TabNote(.25, 3, 11, .25)
+            {
+                Legato = new(1, IsHammerOn: true), Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)]
+            });
+
+        Assert.False(practice.Observe(ReadingAtMidi(64)));
+        Assert.True(practice.Observe(ReadingAtMidi(66)));
+        Assert.True(practice.Observe(ReadingAtMidi(68)));
+        Assert.True(practice.IsComplete);
+    }
+
+    [Fact]
+    public void AdjacentPrebendDipCanStartFromThePreviousBendWithoutASecondPick()
+    {
+        var (cursor, practice) = CreatePractice(
+            new TabNote(0, 2, 13, 4)
+            {
+                Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (.25, 0), (.75, .5), (11d / 12, 1), (1, 2)]
+            },
+            new TabNote(4, 2, 13, 4)
+            {
+                Bend = new(2, BendMotion.Other), BendPlayback =
+                    [(0, 2), (.0145833333333333, 2), (.0208333333333333, 0), (.0270833333333333, 0), (.03125, 2), (1, 2)]
+            });
+        practice.RequireFreshAttack();
+        var root = ReadingAtMidi(72);
+        Assert.False(practice.Observe(root with { HasAttack = true }));
+        var peak = ReadingAtMidi(74);
+        for (var i = 0; i < 30; i++)
+            Assert.False(practice.Observe(root));
+        Assert.True(practice.Observe(peak));
+        Assert.Equal(1, cursor.Index);
+        Assert.False(practice.WaitingForAttack);
+
+        for (var i = 0; i < 100; i++)
+            Assert.False(practice.Observe(peak));
+        Assert.False(practice.Observe(root));
+        for (var i = 0; i < 60 && !practice.IsComplete; i++)
+            practice.Observe(peak);
+        Assert.True(practice.IsComplete);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(10)]
+    [InlineData(15)]
+    public void ThePitchAnalyzerCanHearAQuickBendAndReleaseWithoutADwellAtThePeak(int onsetShiftMs)
+    {
+        const int sampleRate = 48000;
+        var (_, practice) = CreatePractice(new TabNote(0, 3, 9, .25)
+        {
+            Bend = new(2, BendMotion.RiseAndRelease),
+            BendPlayback = [(0, 0), (.17, 0), (.58, 2), (1, 0)]
+        });
+        practice.RequireFreshAttack();
+        var analyzer = new PitchAnalyzer(sampleRate);
+        var settings = new PitchSettings();
+        var phase = 0d;
+        for (var index = -sampleRate / 20 - onsetShiftMs * (sampleRate / 1000); index < sampleRate * .17; index++)
+        {
+            var time = index / (double)sampleRate;
+            var bend = Math.Clamp(time < .073 ? (time - .021) / .052 : (.125 - time) / .052, 0, 1) * 2;
+            phase += Math.Tau * 440 * Math.Pow(2, (64 + bend - 69) / 12) / sampleRate;
+            var sample = time < 0 ? 0 : .3 * Math.Exp(-6 * time) * (Math.Sin(phase) + .2 * Math.Sin(2 * phase));
+            if (analyzer.AddSample((float)sample, settings, bendMidi: 64) is { } frame)
+                practice.Observe(frame);
+        }
+        Assert.True(practice.IsComplete);
+    }
+
     private static readonly AudioAnalysisFrame E2 = ReadingAtMidi(40);
 
     [Fact]
@@ -307,6 +451,52 @@ public sealed class WaitForNoteTests
         Assert.False(practice.Observe(ReadingAtMidi(88) with { HasAttack = true }));
         Assert.True(practice.Observe(ReadingAtMidi(88)));
         Assert.True(practice.IsComplete);
+    }
+
+    [Theory]
+    [InlineData(true, 74)]
+    [InlineData(false, 55)]
+    public void ADoubleStopCanCountTheSupportedNoteAlongsideAnUnsupportedHarmonic(bool natural, int midi)
+    {
+        var optional = new TabNote(0, 1, 10, 1)
+        {
+            IsHarmonic = true, IsUnsupportedHarmonic = true, UnsupportedTechnique = "harmonic"
+        };
+        var target = new TabNote(0, 4, 5, 1)
+        {
+            IsHarmonic = natural, NaturalHarmonicMidi = natural ? midi : null
+        };
+        var track = new TablatureTrack("Double stop", [0, 4], [64, 59, 55, 50, 45, 40], [optional, target]);
+        var cursor = new PracticeCursor(track);
+        var practice = new WaitForNote(cursor, new PitchMatcher(35, .85));
+
+        Assert.True(cursor.IsPartialHarmonic);
+        Assert.Null(cursor.UnsupportedTechnique);
+        Assert.Null(cursor.Chord);
+        Assert.Equal(target, cursor.Current);
+        Assert.Equal(!natural, practice.SupportsBasicPitch);
+        practice.RequireFreshAttack();
+        var wrong = ReadingAtMidi(natural ? 55 : 74);
+        Assert.False(practice.Observe(wrong with { HasAttack = true }));
+        Assert.False(practice.Observe(wrong));
+        var expected = ReadingAtMidi(midi);
+        Assert.False(practice.Observe(expected with { HasAttack = true }));
+        Assert.True(practice.Observe(expected));
+        Assert.True(practice.IsComplete);
+    }
+
+    [Fact]
+    public void TwoUnsupportedHarmonicsStillHaveNoPitchToScore()
+    {
+        var note = new TabNote(0, 1, 10, 1)
+        {
+            IsHarmonic = true, IsUnsupportedHarmonic = true, UnsupportedTechnique = "harmonic"
+        };
+        var track = new TablatureTrack("Double stop", [0, 4], [64, 59, 55, 50, 45, 40], [note, note with { StringNumber = 4 }]);
+        var cursor = new PracticeCursor(track);
+
+        Assert.False(cursor.IsPartialHarmonic);
+        Assert.NotNull(cursor.UnsupportedTechnique);
     }
 
     [Fact]
@@ -712,6 +902,62 @@ public sealed class WaitForNoteTests
                     practice.Observe(frame);
             }
         }
+    }
+
+    [Fact]
+    public void DoubledRootMajorChordHearsAQuietThirdButRejectsTheBassOvertone()
+    {
+        const int sampleRate = 48000;
+        var notes = Enumerable.Range(0, 2).SelectMany(beat => new TabNote[]
+        {
+            new(beat, 2, 9, 1), new(beat, 3, 9, 1), new(beat, 4, 9, 1), new(beat, 5, 7, 1)
+        });
+        var track = new TablatureTrack("E major", [0, 4], [64, 59, 55, 50, 45, 40], notes);
+        var cursor = new PracticeCursor(track);
+        var practice = new WaitForNote(cursor, new PitchMatcher(35, .85));
+        var analyzer = new PitchAnalyzer(sampleRate);
+        var settings = new PitchSettings();
+        var bassFrequency = Frequency(40);
+        var sampleIndex = 0;
+        practice.RequireFreshAttack();
+
+        Assert.Equal([52, 59, 68], cursor.Chord?.Pitches);
+        Assert.False(practice.SupportsBasicPitch);
+        Feed(openBass: false, third: 0);
+        Assert.Equal(0, cursor.Index);
+        Feed(openBass: true, third: 0);
+        Assert.Equal(0, cursor.Index);
+        Feed(openBass: false, third: .035);
+        Assert.Equal(4, cursor.Index);
+        Feed(openBass: false, third: .035, newAttack: false);
+        Assert.False(practice.IsComplete);
+        Feed(openBass: false, third: .035);
+        Assert.True(practice.IsComplete);
+
+        void Feed(bool openBass, double third, bool newAttack = true)
+        {
+            if (newAttack)
+                for (var i = 0; i < sampleRate / 5; i++)
+                    Observe(0);
+            for (var i = 0; i < sampleRate / 4; i++)
+            {
+                var sample = .24 * Tone(Frequency(52)) + .15 * Tone(Frequency(59)) + .10 * Tone(Frequency(64)) +
+                    third * Tone(Frequency(68));
+                if (openBass)
+                    sample += .18 * Tone(bassFrequency) + .09 * Tone(5 * bassFrequency);
+                Observe(sample);
+            }
+        }
+
+        void Observe(double sample)
+        {
+            sampleIndex++;
+            if (analyzer.AddSample((float)sample, settings, cursor.Chord) is { } reading)
+                practice.Observe(reading);
+        }
+
+        double Tone(double hz) => Math.Sin(Math.Tau * hz * sampleIndex / sampleRate);
+        static double Frequency(int midi) => 440 * Math.Pow(2, (midi - 69) / 12d);
     }
 
     [Fact]

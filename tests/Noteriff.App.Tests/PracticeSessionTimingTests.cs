@@ -61,6 +61,58 @@ public sealed class PracticeSessionTimingTests
     }
 
     [Fact]
+    public void RepeatedChordsConsumeOneAcousticAttackEvenWhenBasicPitchReportsSeveralOnsets()
+    {
+        var audio = new QueuedInput();
+        var notes = Enumerable.Range(0, 3).SelectMany(beat => new TabNote[]
+        {
+            new(beat, 2, 1, 1), new(beat, 3, 2, 1), new(beat, 4, 2, 1)
+        });
+        var cursor = new PracticeCursor(new TablatureTrack("A minor repeated", [0, 4], [64, 59, 55, 50, 45, 40], notes));
+        var setup = new AudioPracticeSetup(new("test", "Test input"), 0, new PitchSettings(), 35, UseBasicPitch: true);
+        var session = new PracticeSession(audio, cursor, new WaitForNote(cursor, new PitchMatcher(35, .85)),
+            new PracticeSessionLog("Track", setup, null), NullLogger.Instance, null, basicPitch: true);
+        var e = UInt128.One << 52;
+        var a = UInt128.One << 57;
+        var c = UInt128.One << 60;
+        var chord = e | a | c;
+        long sequence = 0;
+
+        audio.EnqueueBasicPitch(new(.90, chord, e));
+        Assert.False(session.TryReadAccepted(out _));
+
+        // Model and acoustic timestamps can differ, and offsets must not make the attack reusable.
+        Strum(1.02);
+        audio.EnqueueBasicPitch(new(1, chord, a));
+        Assert.True(session.TryReadAccepted(out var first));
+        Assert.Equal(0, first.Note.Beat);
+        audio.EnqueueBasicPitch(new(1.03, chord, c));
+        audio.EnqueueBasicPitch(new(1.05, chord, e | a));
+        audio.EnqueueBasicPitch(new(1.09, chord, chord));
+        Assert.False(session.TryReadAccepted(out _));
+        Assert.Equal(1, cursor.Current.Beat);
+
+        Strum(1.2);
+        audio.EnqueueBasicPitch(new(1.18, chord, 0));
+        audio.EnqueueBasicPitch(new(1.21, chord, e));
+        Assert.True(session.TryReadAccepted(out var second));
+        Assert.Equal(1, second.Note.Beat);
+        audio.EnqueueBasicPitch(new(1.23, chord, a));
+        Assert.False(session.TryReadAccepted(out _));
+
+        Strum(1.32);
+        audio.EnqueueBasicPitch(new(1.33, chord, c));
+        Assert.True(session.TryReadAccepted(out var third));
+        Assert.Equal(2, third.Note.Beat);
+        Assert.True(session.IsComplete);
+
+        void Strum(double time)
+        {
+            audio.Enqueue(new(++sequence, new AudioAnalysisFrame(-24, null, HasAttack: true), time + .01, 0, time));
+        }
+    }
+
+    [Fact]
     public void RaisesAutoTempoAtTheSecondCleanLoopAndKeepsTheSameBoundary()
     {
         var audio = new QueuedInput();

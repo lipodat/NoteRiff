@@ -32,8 +32,15 @@ internal sealed class ChordDetector
                 chord.BendPeak is { } peak && MatchesBentVoicing(peak, signalPower, gatePower);
 
         var minimumPower = signalPower * minimumSignalShare;
+        if (chord.MajorThirdOverDoubledRoot is int third)
+        {
+            // The fifth harmonic of an unnotated bass octave can land on the major third.
+            var weakTonePower = Math.Max(gatePower, signalPower * .0075);
+            if (HasFundamental(chord.LowerMidi - 12, weakTonePower) || !HasFundamental(third, weakTonePower))
+                return false;
+        }
         foreach (var pitch in chord.Pitches)
-            if (!HasFundamental(pitch, minimumPower))
+            if (pitch != chord.MajorThirdOverDoubledRoot && !HasFundamental(pitch, minimumPower))
                 return false;
 
         return true;

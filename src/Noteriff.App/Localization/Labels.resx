@@ -76,6 +76,8 @@
   <data name="BendPitchSequence" xml:space="preserve"><value>Бенд {0} тону · струна {1}, {2}</value></data>
   <data name="PitchOutsideTheDetectionRange" xml:space="preserve"><value>цільова висота поза діапазоном розпізнавання</value></data>
   <data name="Harmonic" xml:space="preserve"><value>флажолет</value></data>
+  <data name="PartialHarmonicPrompt" xml:space="preserve"><value>Достатньо флажолета {0} · легко торкніться струни {1} над ладом {2}</value></data>
+  <data name="PartialHarmonicNotePrompt" xml:space="preserve"><value>Достатньо ноти {0} · струна {1}, {2}</value></data>
   <data name="MutedSingleString" xml:space="preserve"><value>Приглушений удар · легко торкніться струни {0} і вдарте по ній</value></data>
   <data name="TiedContinuation" xml:space="preserve"><value>продовження попередньої ноти</value></data>
   <data name="Home" xml:space="preserve"><value>Головна</value></data>

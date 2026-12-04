@@ -122,7 +122,7 @@ internal sealed class AndroidAudioInput(Func<Task<bool>> requestMicrophone) : IA
                         var sample = samples[index] / 32768f;
                         var capturedAt = firstSample + index / (double)SampleRate;
                         basicPitch?.Add(sample, capturedAt);
-                        if (analyzer.AddSample(sample, settings, target?.Chord, target?.RingingNote) is not { } reading)
+                        if (analyzer.AddSample(sample, settings, target?.Chord, target?.RingingNote, target?.BendMidi) is not { } reading)
                             continue;
                         double? attackAt = reading.SamplesSinceAttack is { } offset ? capturedAt - offset / (double)SampleRate : null;
                         _observations.Writer.TryWrite(new(++sequence, reading, capturedAt, generation, attackAt));

@@ -9,6 +9,110 @@ public sealed class TempoPracticeTests
     private static readonly int[] Tuning = [64, 59, 55, 50, 45, 40];
 
     [Fact]
+    public void AShortBendCanReleaseNearItsWrittenEndBeforeTheNextAttack()
+    {
+        var cursor = new PracticeCursor(new TablatureTrack("Fast bends", 1,
+        [
+            new TabNote(0, 3, 9, .25) { Bend = new(2, BendMotion.RiseAndRelease), BendPlayback = [(0, 0), (.5, 2), (1, 0)] },
+            new TabNote(.25, 3, 9, .25) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)] }
+        ]));
+        var tempo = new TempoPractice(cursor, new PitchMatcher(35, .85), 0, 100);
+        List<TempoResult> results = [];
+
+        Assert.False(Observe(1.02, 64.5, attack: 1));
+        Assert.False(Observe(1.08, 65.8));
+        Assert.True(Observe(1.11, 64.2));
+        Assert.False(Observe(1.14, 64.5, attack: 1.125));
+        Assert.True(Observe(1.22, 65.9));
+        Assert.Empty(results);
+        Assert.Equal(2, tempo.Accepted);
+
+        bool Observe(double time, double midi, double? attack = null)
+        {
+            tempo.AdvanceTo(time, results.Add);
+            return tempo.Observe(new AudioAnalysisFrame(-25,
+                new PitchEstimate(440 * Math.Pow(2, (midi - 69) / 12), .98), attack.HasValue), attack);
+        }
+    }
+
+    [Fact]
+    public void TheNextPickDoesNotFinishAnUnreleasedBend()
+    {
+        var cursor = new PracticeCursor(new TablatureTrack("Fast bends", 1,
+        [
+            new TabNote(0, 3, 9, .25) { Bend = new(2, BendMotion.RiseAndRelease), BendPlayback = [(0, 0), (.5, 2), (1, 0)] },
+            new TabNote(.25, 3, 9, .25) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)] }
+        ]));
+        var tempo = new TempoPractice(cursor, new PitchMatcher(35, .85), 0, 100);
+        List<TempoResult> results = [];
+
+        Assert.False(Observe(1.02, 64, attack: 1));
+        Assert.False(Observe(1.07, 66));
+        Assert.False(Observe(1.11, 64, attack: 1.10));
+        Assert.True(Observe(1.17, 66));
+        Assert.Equal([new TempoResult(0, PracticeOutcome.Missed)], results);
+
+        bool Observe(double time, double midi, double? attack = null)
+        {
+            tempo.AdvanceTo(time, results.Add, attackTime: attack);
+            return tempo.Observe(new AudioAnalysisFrame(-24, new PitchEstimate(440 * Math.Pow(2, (midi - 69) / 12), .99),
+                HasAttack: attack.HasValue), attack);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void ThreeBendsCanBePlayedInTempoWithoutPausingBetweenThem(int onsetShiftMs)
+    {
+        const int sampleRate = 48000;
+        var cursor = new PracticeCursor(new TablatureTrack("Fast bends", 1,
+        [
+            new TabNote(0, 3, 9, .25) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (1, 2)] },
+            new TabNote(.25, 3, 9, .25)
+            {
+                Bend = new(2, BendMotion.RiseAndRelease), BendPlayback = [(0, 0), (.17, 0), (.58, 2), (1, 0)]
+            },
+            new TabNote(.5, 3, 9, .5) { Bend = new(2, BendMotion.Rise), BendPlayback = [(0, 0), (.4, 2), (1, 2)] }
+        ]));
+        var practice = new TempoPractice(cursor, new PitchMatcher(35, .85), 0, 100);
+        var analyzer = new PitchAnalyzer(sampleRate);
+        var settings = new PitchSettings();
+        List<TempoResult> results = [];
+        var phase = 0d;
+        var readings = new List<string>();
+        for (var index = -sampleRate / 20 - onsetShiftMs * (sampleRate / 1000); index < sampleRate * .58; index++)
+        {
+            var time = index / (double)sampleRate;
+            var sincePluck = time - (time < .125 ? 0 : time < .25 ? .125 : .25);
+            var bend = time is >= .125 and < .25
+                ? Math.Clamp(sincePluck < .073 ? (sincePluck - .021) / .052 : (.125 - sincePluck) / .052, 0, 1)
+                : Math.Clamp((sincePluck - .015) / .075, 0, 1);
+            phase += Math.Tau * 440 * Math.Pow(2, (64 + 2 * bend - 69) / 12) / sampleRate;
+            var sample = time < 0 ? 0 : .3 * Math.Exp(-9 * sincePluck) * (Math.Sin(phase) + .2 * Math.Sin(2 * phase));
+            if (analyzer.AddSample((float)sample, settings, bendMidi: 64) is not { } frame)
+                continue;
+
+            var capturedAt = 1 + time;
+            var attackTime = capturedAt - frame.SamplesSinceAttack / (double)sampleRate;
+            practice.AdvanceTo(capturedAt, results.Add, attackTime: attackTime);
+            var accepted = practice.Observe(frame, attackTime);
+            readings.Add($"{time:F3} {frame.Pitch?.Midi} {frame.Pitch?.Cents:F0} {frame.HasAttack} {cursor.Index} {accepted}");
+        }
+
+        Assert.True(results.Count == 0, string.Join(Environment.NewLine, readings));
+        Assert.Equal(3, practice.Accepted);
+    }
+
+    [Fact]
     public void SlowTempoKeepsTheDoubleStopTargetWhileItsPitchesSettle()
     {
         var track = new TablatureTrack("Double stop", [0, 4], Tuning,
