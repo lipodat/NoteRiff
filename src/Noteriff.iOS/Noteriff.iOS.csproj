@@ -15,6 +15,8 @@
         <!-- iOS AOT resolves ONNX imports from the shared app even when it uses the classic analyzer. -->
         <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
         <PackageReference Include="Microsoft.ML.OnnxRuntime.Extensions" Version="0.14.0" />
+        <!-- The static iOS ONNX Runtime uses Apple's system SQLite. -->
+        <LinkerArgument Include="-lsqlite3" />
         <ProjectReference Include="../Noteriff.App/Noteriff.App.csproj" />
         <BundleResource Include="../Noteriff.App/Audio/GeneralUser-GS.sf2" Link="Audio/GeneralUser-GS.sf2" />
         <BundleResource Include="../Noteriff.App/Audio/GeneralUser-GS.LICENSE" Link="Audio/GeneralUser-GS.LICENSE" />
