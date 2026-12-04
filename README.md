@@ -17,23 +17,16 @@ dotnet run --project src/Noteriff.App --no-build
 
 ## Альфа-релізи
 
-Запустіть скрипти з кореня репозиторію в PowerShell 7. Збірка Windows за замовчуванням бере номер останнього Android-релізу з проєкту.
-Для Android потрібні Android SDK 36 із Build Tools 36.0.0, JDK 21 і навантаження .NET для Android. Якщо SDK або JDK встановлено в нестандартному місці, задайте `ANDROID_HOME` і `JAVA_HOME` або передайте параметри `-AndroidSdk` і `-JavaSdk`.
+Готові версії Windows та Android доступні в [GitHub Releases](https://github.com/lipodat/NoteRiff/releases).
+
+Для локальної збірки Android встановіть Android SDK 36, JDK 21 і навантаження .NET для Android. За потреби задайте `ANDROID_HOME` і `JAVA_HOME`, а потім виконайте:
 
 ```powershell
-.\build-android-alpha.ps1
-.\build-windows-alpha.ps1
+dotnet workload install android
+dotnet build src/Noteriff.Android -c Release
 ```
-
-У `releases` буде підписаний APK для Android ARM64 і автономний ZIP для Windows x64. Розпакуйте весь ZIP і відкрийте `Noteriff.App.exe`. Android-скрипт повторно використовує локальний ключ Noteriff для оновлень.
 
 [Ліцензії сторонніх компонентів](THIRD-PARTY-NOTICES.md)
-
-Для підпису Windows потрібні SignTool з Windows SDK і сертифікат підпису коду з приватним ключем у сховищі поточного користувача. [Документація SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool)
-
-```powershell
-.\build-windows-alpha.ps1 -CertificateThumbprint '<відбиток сертифіката>'
-```
 
 Щоб перевірити форматування C# після відновлення пакетів:
 

@@ -2,13 +2,16 @@
 
 На Mac один раз встановіть повний Xcode 27.2 або 26.6, відкрийте його, прийміть ліцензію й дочекайтеся встановлення компонентів iOS. Пара Xcode 27.2 і .NET 10.0.404 потребує macOS 26.6 або новішої. Для Xcode 26.6 і .NET 10.0.302 потрібна macOS 26.2 або новіша. [Випуски .NET для iOS](https://github.com/dotnet/macios/releases)
 
-У Terminal перейдіть до кореня розпакованого Noteriff і виконайте:
+Встановіть відповідний .NET 10 SDK і виконайте з кореня репозиторію:
 
 ```bash
-bash scripts/build-ios-alpha.sh
+dotnet workload install ios
+dotnet publish src/Noteriff.iOS -c Release -r ios-arm64 \
+  -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
+  -p:BuildIpa=true -p:IpaPackagePath="$PWD/src/Noteriff.iOS/bin/Noteriff-alpha.ipa"
 ```
 
-Скрипт встановить потрібні .NET SDK і iOS workload у `~/.noteriff-dotnet`. Збірка потребує інтернету для завантаження залежностей. Скрипт створить `src/Noteriff.iOS/bin/Noteriff-alpha.ipa` для фізичних iPhone та iPad з iOS чи iPadOS 17 або новішою. iOS-проєкт збирається окремо від основного рішення.
+Файл `src/Noteriff.iOS/bin/Noteriff-alpha.ipa` потрібно підписати для встановлення на фізичний пристрій. iOS-проєкт збирається окремо від основного рішення.
 
 Файл передайте власнику iPhone. Він підпише й встановить його через AltServer на Windows за допомогою власного Apple Account. Перед першим запуском потрібно ввімкнути Developer Mode. [AltStore Classic для Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows)
 
