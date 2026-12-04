@@ -12,8 +12,9 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia.iOS" Version="12.1.6" />
-        <!-- The alpha uses the classic analyzer. Skip the unused ONNX native framework. -->
-        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" ExcludeAssets="native;build;buildTransitive" />
+        <!-- iOS AOT resolves ONNX imports from the shared app even when it uses the classic analyzer. -->
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime.Extensions" Version="0.14.0" />
         <ProjectReference Include="../Noteriff.App/Noteriff.App.csproj" />
         <BundleResource Include="../Noteriff.App/Audio/GeneralUser-GS.sf2" Link="Audio/GeneralUser-GS.sf2" />
         <BundleResource Include="../Noteriff.App/Audio/GeneralUser-GS.LICENSE" Link="Audio/GeneralUser-GS.LICENSE" />
