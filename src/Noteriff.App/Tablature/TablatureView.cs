@@ -369,12 +369,11 @@ public sealed class TablatureView : Control
 
             var endX = BeatX(track.MeasureBoundary(track.MeasureCount));
             context.DrawLine(MeasurePen, new Point(endX, 0), new Point(endX, height));
-            context.DrawLine(MeasurePen, new Point(LabelWidth, rulerHeight), new Point(width, rulerHeight));
 
             for (var row = 0; row < TablatureTrack.StringCount; row++)
             {
                 var y = firstStringY + row * stringGap;
-                context.DrawLine(GuitarStringStyle.PenFor(row + 1), new Point(LabelWidth, y), new Point(width, y));
+                context.DrawLine(GuitarStringStyle.TablaturePenFor(row + 1), new Point(LabelWidth, y), new Point(width, y));
             }
 
             context.FillRectangle(ActiveBand, new Rect(playheadX - 2, rulerHeight, 4, height - rulerHeight));
