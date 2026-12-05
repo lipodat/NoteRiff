@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.iOS;
 using Foundation;
 using UIKit;
@@ -12,27 +13,62 @@ internal static class Program
 }
 
 [Register("AppDelegate")]
-public sealed partial class AppDelegate : UIResponder, IUIApplicationDelegate
+public sealed partial class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
 {
-    // UIKit creates this delegate. Construct Avalonia's generic delegate from managed code.
-    private readonly AvaloniaBootstrap _avalonia = new();
+    public event EventHandler<ActivatedEventArgs>? Activated;
+    public event EventHandler<ActivatedEventArgs>? Deactivated;
 
-    [Export("application:didFinishLaunchingWithOptions:")]
-    public bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions) =>
-        _avalonia.FinishedLaunching(application, launchOptions);
-
-    [Export("application:configurationForConnectingSceneSession:options:")]
-    public UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session, UISceneConnectionOptions options) =>
-        _avalonia.GetConfiguration(application, session, options);
-}
-
-internal sealed class AvaloniaBootstrap : AvaloniaAppDelegate<NoteriffApplication>
-{
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
+    public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
         var audioSession = new IosAudioSession();
         NoteriffApplication.SingleViewAudioInput = new IosAudioInput(audioSession);
         NoteriffApplication.ReferenceNoteOutput = new IosNoteOutput(audioSession);
-        return NoteriffApplication.ConfigureBuilder(base.CustomizeAppBuilder(builder));
+        NoteriffApplication.ConfigureBuilder(AppBuilder.Configure<NoteriffApplication>().UseiOS(this))
+            .SetupWithoutStarting();
+        return true;
+    }
+
+    internal void OnEnteringForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
+    internal void OnEnteredBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
+}
+
+[Register("NoteriffSceneDelegate")]
+public sealed partial class SceneDelegate : UIResponder, IUIWindowSceneDelegate
+{
+    private AvaloniaView? _view;
+
+    [Export("window")]
+    public UIWindow? Window { get; set; }
+
+    [Export("scene:willConnectToSession:options:")]
+    public void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions options)
+    {
+        if (scene is not UIWindowScene windowScene || session.Role != UIWindowSceneSessionRole.Application)
+            return;
+
+        var view = new AvaloniaView { Content = NoteriffApplication.CreateIosView() };
+        var controller = new DefaultAvaloniaViewController { View = view };
+        view.InitWithController(controller);
+        Window = new UIWindow(windowScene) { RootViewController = controller };
+        _view = view;
+        Window.MakeKeyAndVisible();
+    }
+
+    [Export("sceneWillEnterForeground:")]
+    public void WillEnterForeground(UIScene scene) => (UIApplication.SharedApplication.Delegate as AppDelegate)?.OnEnteringForeground();
+
+    [Export("sceneDidEnterBackground:")]
+    public void DidEnterBackground(UIScene scene) => (UIApplication.SharedApplication.Delegate as AppDelegate)?.OnEnteredBackground();
+
+    [Export("sceneDidDisconnect:")]
+    public void DidDisconnect(UIScene scene)
+    {
+        Window = null;
+        if (_view is not null)
+        {
+            _view.Content = null;
+            _view.Dispose();
+            _view = null;
+        }
     }
 }

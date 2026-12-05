@@ -13,6 +13,16 @@
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>
         <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneDelegateClassName</key>
+                    <string>NoteriffSceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
     </dict>
     <key>UILaunchScreen</key>
     <dict/>

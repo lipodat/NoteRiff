@@ -72,6 +72,12 @@ public sealed partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
+    internal static MainView CreateIosView()
+    {
+        UiText.SetLanguage(PracticePreferences.Load(PracticePreferences.SettingsPath).Language);
+        return CreatePortableView();
+    }
+
     private static MainView CreatePortableView()
     {
         var view = new MainView();
