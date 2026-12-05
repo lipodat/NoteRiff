@@ -9,9 +9,12 @@
         <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
         <TrimMode>copy</TrimMode>
+        <!-- UIKit constructs the delegates from the native registration table. -->
+        <Registrar>static</Registrar>
         <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
     </PropertyGroup>
     <ItemGroup>
+        <TrimmerRootDescriptor Include="UIKitRoots.xml" />
         <PackageReference Include="Avalonia.iOS" Version="12.1.6" />
         <!-- iOS AOT resolves ONNX imports from the shared app even when it uses the classic analyzer. -->
         <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />

@@ -1,0 +1,6 @@
+<linker>
+    <assembly fullname="Noteriff.iOS">
+        <type fullname="Noteriff.iOS.AppDelegate" preserve="all" />
+        <type fullname="Noteriff.iOS.SceneDelegate" preserve="all" />
+    </assembly>
+</linker>
