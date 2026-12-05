@@ -99,9 +99,11 @@ public sealed class WaitForNoteTests
         Assert.False(practice.Observe(root with { HasAttack = true }));
         Assert.False(practice.Observe(ReadingAtMidi(64, cents: 46)));
         Assert.False(practice.Observe(peak));
+        Assert.Equal(BendIssue.Hold, practice.CurrentBendAssessment?.Issue);
         Assert.Equal(!release, practice.Observe(peak));
         if (release)
         {
+            Assert.Equal(BendIssue.Release, practice.CurrentBendAssessment?.Issue);
             Assert.False(practice.Observe(root));
             Assert.True(practice.Observe(root));
         }
@@ -358,28 +360,98 @@ public sealed class WaitForNoteTests
             [new TabNote(0, 2, 15, 1) { Articulation = NoteArticulation.Ghost },
              new TabNote(0, 3, 14, 1) { Bend = new(2, BendMotion.Rise) }]);
         var cursor = new PracticeCursor(track);
-        var practice = new WaitForNote(cursor, new PitchMatcher(35, .85));
         var analyzer = new PitchAnalyzer(sampleRate);
         var settings = new PitchSettings();
 
         Assert.True(cursor.Chord?.AcceptsBendPeak);
-        Feed(0, 74);
-        Assert.False(practice.IsComplete);
-        Feed(.025, 73);
-        Assert.False(practice.IsComplete);
-        Feed(.025, 74);
-        Assert.True(practice.IsComplete);
+        Assert.False(Feed(0, 74));
+        Assert.False(Feed(.025, 73));
+        Assert.True(Feed(.025, 74));
 
-        void Feed(double companionLevel, int companionMidi)
+        bool Feed(double companionLevel, int companionMidi)
         {
+            var recognized = false;
             for (var i = 0; i < sampleRate / 5; i++)
             {
                 double Tone(int midi) => Math.Sin(Math.Tau * 440 * Math.Pow(2, (midi - 69) / 12.0) * i / sampleRate);
                 var sample = .30 * Tone(movingMidi) + companionLevel * Tone(companionMidi);
                 if (analyzer.AddSample((float)sample, settings, cursor.Chord) is { } frame)
-                    practice.Observe(frame);
+                    recognized |= frame.Chord == cursor.Chord;
             }
+            return recognized;
         }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ScoresBentDoubleStopOnlyAfterHearingTheMotionAndRelease(bool release)
+    {
+        const int sampleRate = 16000;
+        var track = new TablatureTrack("Release over a fixed voice", [0, 4], [64, 59, 55, 50, 45, 40],
+            [new(0, 2, 15, 1),
+             new TabNote(0, 3, 14, 1) { Bend = new(2, BendMotion.RiseAndRelease) }]);
+        var cursor = new PracticeCursor(track);
+        var practice = new WaitForNote(cursor, new PitchMatcher(35, .85));
+        var analyzer = new PitchAnalyzer(sampleRate);
+        var settings = new PitchSettings();
+        double phase = 0;
+        for (var i = 0; i < sampleRate * .62; i++)
+        {
+            var time = (double)i / sampleRate;
+            var offset = time < .15 ? 0 : time < .26 ? 2 * (time - .15) / .11
+                : !release || time < .39 ? 2 : Math.Max(0, 2 * (1 - (time - .39) / .12));
+            phase += Math.Tau * 440 * Math.Pow(2, offset / 12.0) / sampleRate;
+            var sample = .25 * Math.Sin(phase) + .08 * Math.Sin(2 * phase) +
+                .14 * Math.Sin(Math.Tau * 587.3295 * time);
+            if (analyzer.AddSample((float)sample, settings, cursor.Chord) is { } frame)
+                practice.Observe(frame);
+            if (time < .40)
+                Assert.False(practice.IsComplete);
+        }
+
+        Assert.Equal(release, practice.IsComplete);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void FollowsAPrebendReleaseOrAnApproachToUnison(bool preBend, bool converging)
+    {
+        const int sampleRate = 16000;
+        var bend = new TabNote(0, 3, 14, 1)
+        {
+            Bend = new(2, preBend ? BendMotion.Other : BendMotion.Rise),
+            BendContour = preBend ? [2, 0] : null
+        };
+        var track = new TablatureTrack("Double stop", [0, 4], [64, 59, 55, 50, 45, 40],
+            [new(0, 2, converging ? 12 : 15, 1), bend]);
+        var cursor = new PracticeCursor(track);
+        var practice = new WaitForNote(cursor, new PitchMatcher(35, .85));
+        var analyzer = new PitchAnalyzer(sampleRate);
+        var settings = new PitchSettings();
+        var readings = new List<string>();
+        double phase = 0;
+        for (var index = 0; index < sampleRate * .54; index++)
+        {
+            var time = (double)index / sampleRate;
+            var progress = Math.Clamp((time - .16) / .16, 0, 1);
+            var offset = 2 * (preBend ? 1 - progress : progress);
+            var fixedHz = converging ? 493.8833 : 587.3295;
+            phase += Math.Tau * 440 * Math.Pow(2, offset / 12d) / sampleRate;
+            var sample = .25 * Math.Sin(phase) + .09 * Math.Sin(2 * phase) + .14 * Math.Sin(Math.Tau * fixedHz * time);
+            if (analyzer.AddSample((float)sample, settings, cursor.Chord) is { } frame)
+            {
+                if (frame.ChordBend is { } heard)
+                    readings.Add($"{time:F2}:{heard.Voices[0].Semitones}:{heard.HasStableVoices}:{heard.Voices[0].IsConverged}");
+                practice.Observe(frame);
+            }
+            if (time < .27)
+                Assert.False(practice.IsComplete);
+        }
+
+        Assert.True(practice.IsComplete, string.Join(" ", readings));
     }
     private static readonly AudioAnalysisFrame G2 = ReadingAtMidi(43);
 

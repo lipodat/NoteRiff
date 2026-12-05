@@ -338,7 +338,7 @@ public sealed partial class MainView : UserControl
         NextChordCard.IsVisible = nextShape is not null && !_preferences.HideChordHints;
         ChordHintsPanel.IsVisible = ChordCard.IsVisible || NextChordCard.IsVisible;
         NextChordName.Text = nextShape?.Name is { } nextName ? DisplayAccidentals(nextName) : null;
-        NextChordFingering.ShowShape(nextShape);
+        NextChordFingering.ShowShape(nextShape, shape);
     }
 
     private void RefreshNote(PracticeCursor cursor, bool follow = false)

@@ -35,6 +35,26 @@
   <data name="PracticeSections" xml:space="preserve"><value>Sections</value></data>
   <data name="PreviousPracticeResult" xml:space="preserve"><value>Targets played: {0}/{1} last attempt, {2}/{1} now</value></data>
   <data name="PracticeLastHeard" xml:space="preserve"><value>Heard {0}</value></data>
+  <data name="PracticeChordVoicesHeard" xml:space="preserve"><value>Clear voices: {0}/{1}</value></data>
+  <data name="PracticeChordVoicesUnclear" xml:space="preserve"><value>Unclear voices: {0}</value></data>
+  <data name="PracticeUnexpectedOpenPitches" xml:space="preserve"><value>Possible extra open notes: {0}</value></data>
+  <data name="PracticeBendPeak" xml:space="preserve"><value>Bend peak: {0:+0;-0;0} ¢</value></data>
+  <data name="BendAccepted" xml:space="preserve"><value>Bend accepted</value></data>
+  <data name="BendAttack" xml:space="preserve"><value>Play with a fresh attack</value></data>
+  <data name="BendOpening" xml:space="preserve"><value>Starting pitch missed</value></data>
+  <data name="BendTooLow" xml:space="preserve"><value>Bend higher</value></data>
+  <data name="BendTooHigh" xml:space="preserve"><value>Bend a little less</value></data>
+  <data name="BendHold" xml:space="preserve"><value>Hold the target pitch longer</value></data>
+  <data name="BendRelease" xml:space="preserve"><value>Release was unclear</value></data>
+  <data name="BendCompanion" xml:space="preserve"><value>Other chord notes were unclear</value></data>
+  <data name="BendUnclear" xml:space="preserve"><value>Bend pitch was unclear</value></data>
+  <data name="BendCheckpointError" xml:space="preserve"><value>Closest {0:+0;-0;0}¢ · ±{1:0.#}¢</value></data>
+  <data name="BendFeedbackString" xml:space="preserve"><value>String {0} · {1}</value></data>
+  <data name="PracticeHarmonicFeedback" xml:space="preserve"><value>Pitch {0} matches · {1}</value></data>
+  <data name="PracticeHarmonicPitchMismatch" xml:space="preserve"><value>Pitch {0} is off target · {1}</value></data>
+  <data name="HarmonicSpectrumFits" xml:space="preserve"><value>spectrum fits</value></data>
+  <data name="HarmonicTechniqueEvidence" xml:space="preserve"><value>harmonic-like attack</value></data>
+  <data name="HarmonicSpectrumUnclear" xml:space="preserve"><value>technique unclear</value></data>
   <data name="SamePitchDifferentString" xml:space="preserve"><value>same pitch on a different string</value></data>
   <data name="SilentPractice" xml:space="preserve"><value>No click</value></data>
   <data name="AudibleCountIn" xml:space="preserve"><value>Count-in only</value></data>

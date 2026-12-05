@@ -83,7 +83,11 @@ public sealed class TablatureTrack
             return this;
 
         return new TablatureTrack(Title, _measureBoundaries, StandardGuitarTuning.OpenStringPitches,
-            Notes.Select(note => note with { NaturalHarmonicMidi = note.NaturalHarmonicMidi + 1 }), Tempo, _meters);
+            Notes.Select(note => note with
+            {
+                NaturalHarmonicMidi = note.NaturalHarmonicMidi + 1,
+                WrittenHarmonicMidi = note.WrittenHarmonicMidi + 1
+            }), Tempo, _meters);
     }
 
     public string OpenStringPitch(int stringNumber) => NotePitch.NameFromMidi(_tuning[stringNumber - 1]);
@@ -169,7 +173,8 @@ public sealed class TablatureTrack
     }
 
     public long MidiPitch(TabNote note) =>
-        note.NaturalHarmonicMidi is int harmonic ? harmonic : (long)_tuning[note.StringNumber - 1] + note.Fret;
+        (note.NaturalHarmonicMidi ?? note.WrittenHarmonicMidi) is int harmonic
+            ? harmonic : (long)_tuning[note.StringNumber - 1] + note.Fret;
     public string SoundingPitch(TabNote note) => NotePitch.NameFromMidi(MidiPitch(note));
     public string StringLabel(int stringNumber) => _tuning[stringNumber - 1] == StandardGuitarTuning.OpenStringPitches[stringNumber - 1]
         ? StandardGuitarTuning.StringLabel(stringNumber)

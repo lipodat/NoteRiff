@@ -2,6 +2,7 @@ namespace Noteriff.Core.Music;
 
 public enum SlideDirection { None, Up, Down, Unspecified }
 public enum StrokeMark { None, Up, Down, ArpeggioUp, ArpeggioDown }
+public enum HarmonicArticulation { Natural, Artificial, Pinch }
 
 [Flags]
 public enum NoteArticulation { None = 0, Vibrato = 1, Ghost = 2, Staccato = 4, Accent = 8, HeavyAccent = 16 }
@@ -15,6 +16,8 @@ public readonly record struct TabNote(double Beat, int StringNumber, int Fret, d
     public bool IsGraceNote { get; init; }
     public int? LeftHandFinger { get; init; }
     public int? NaturalHarmonicMidi { get; init; }
+    public HarmonicArticulation? HarmonicArticulation { get; init; }
+    public int? WrittenHarmonicMidi { get; init; }
     public bool IsHarmonic { get; init; }
     public bool IsUnsupportedHarmonic { get; init; }
     public bool IsUnsupportedBend { get; init; }

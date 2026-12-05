@@ -32,6 +32,7 @@ public sealed class PitchAnalyzer
     private RingingNoteDetector? _ringingNoteDetector;
     private long _sampleNumber;
     private long? _attackSample;
+    private long? _lastAttackSample;
     private int _count;
     private int _bufferedSamples;
 
@@ -61,25 +62,28 @@ public sealed class PitchAnalyzer
         _bufferedSamples = 0;
         _sampleNumber = 0;
         _attackSample = null;
+        _lastAttackSample = null;
+        _chordDetector.ResetEvidence();
+        _shortChordDetector?.ResetEvidence();
         _attackDetector.Reset();
         _ringingNoteTarget = null;
         _ringingNoteDetector = null;
     }
 
     public AudioAnalysisFrame? AddSample(float sample, PitchSettings settings, ChordTarget? expectedChord = null,
-        RingingNoteTarget? ringingNote = null, long? bendMidi = null)
+        RingingNoteTarget? ringingNote = null, long? bendMidi = null, HarmonicTarget? harmonic = null)
     {
         sample = float.IsFinite(sample) ? sample : 0;
         _sampleNumber++;
         if (_attackDetector.AddSample(sample, settings.NoiseGateDbfs))
-            _attackSample = _sampleNumber;
+            _attackSample = _lastAttackSample = _sampleNumber;
         _window[_count++] = sample;
         if (_bufferedSamples < _window.Length)
             _bufferedSamples++;
         if (_count < _window.Length)
             return null;
 
-        var reading = AnalyzeWindow(settings, expectedChord, ringingNote, bendMidi) with
+        var reading = AnalyzeWindow(settings, expectedChord, ringingNote, bendMidi, harmonic) with
         {
             HasAttack = _attackSample.HasValue,
             SamplesSinceAttack = _attackSample is { } attack ? (int)(_sampleNumber - attack) : null,
@@ -93,7 +97,7 @@ public sealed class PitchAnalyzer
     }
 
     private AudioAnalysisFrame AnalyzeWindow(PitchSettings settings, ChordTarget? expectedChord,
-        RingingNoteTarget? ringingNote, long? bendMidi)
+        RingingNoteTarget? ringingNote, long? bendMidi, HarmonicTarget? harmonic)
     {
         var windowLength = _pitchWindowLength;
         var maxLag = _maxLag;
@@ -129,17 +133,25 @@ public sealed class PitchAnalyzer
         if (levelDbfs < settings.NoiseGateDbfs)
             return new AudioAnalysisFrame(levelDbfs, null) { RingingNote = ringing };
 
-        if (expectedChord is { IsOctave: false, AllowsMutedStrum: false } chord)
+        if (expectedChord is { AllowsMutedStrum: false } chord && (!chord.IsOctave || chord.BendVoices.Count > 0))
         {
             // A quiet decay can briefly fit a two-tone template even though no chord was played.
             if (chord.Pitches.Count == 2 && levelDbfs < Math.Min(-42, settings.NoiseGateDbfs + ChordGateMarginDb))
                 return new AudioAnalysisFrame(levelDbfs, null) { RingingNote = ringing };
+            var shortMatch = (chord.CanUseShortWindow || chord.BendOpening is not null) && MatchesShortChord(chord, power, gatePower);
+            ChordReading? chordReading = null;
+            var strumAttack = _sampleNumber - _lastAttackSample <= .16 * _sampleRate ? _lastAttackSample : null;
+            var longMatch = _bufferedSamples >= _chordWindowLength &&
+                (!shortMatch || chord is { BendOpening: null, WrittenPitches: not null }) &&
+                _chordDetector.Matches(_window.AsSpan(^_chordWindowLength), chord, power, gatePower, out chordReading, strumAttack);
             return new AudioAnalysisFrame(levelDbfs, null)
             {
                 RingingNote = ringing,
-                Chord = ((chord.CanUseShortWindow || chord.BendOpening is not null) && MatchesShortChord(chord, power, gatePower) ||
-                    _bufferedSamples >= _chordWindowLength && _chordDetector.Matches(_window.AsSpan(^_chordWindowLength), chord, power, gatePower))
-                    ? chord
+                Chord = shortMatch || longMatch ? chord : null,
+                ChordReading = chordReading,
+                ChordBend = chord.BendVoices.Count > 0 && _shortChordDetector is { } bendDetector
+                    ? bendDetector.ReadBend(_window.AsSpan(^bendDetector.WindowLength), chord,
+                        power, gatePower, _attackSample.HasValue)
                     : null
             };
         }
@@ -155,6 +167,19 @@ public sealed class PitchAnalyzer
         }
 
         var reading = new AudioAnalysisFrame(levelDbfs, FindPitch(1 - settings.MinimumConfidence, sampleCount, maxLag)) { RingingNote = ringing };
+        if (harmonic is not null)
+        {
+            var length = (int)Math.Ceiling(_sampleRate * .065);
+            if (_bufferedSamples >= length)
+            {
+                _shortChordDetector ??= new ChordDetector(_sampleRate, length);
+                reading = reading with
+                {
+                    Harmonic = _shortChordDetector.ReadHarmonic(_window.AsSpan(^length), harmonic, reading.Pitch,
+                        gatePower, _lastAttackSample, _sampleNumber)
+                };
+            }
+        }
         if (expectedChord is { AllowsMutedStrum: true, IsOctave: false } mutedChord && MatchesShortChord(mutedChord, power, gatePower))
             reading = reading with { Chord = mutedChord };
         return reading;

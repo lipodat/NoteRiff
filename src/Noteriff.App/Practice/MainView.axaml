@@ -266,6 +266,17 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
+                    <Border x:Name="BendFeedbackCard" IsVisible="False" IsHitTestVisible="False"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"
+                        Background="#131B23" BorderBrush="#4B776E" BorderThickness="1" CornerRadius="8" Padding="5,2">
+                        <StackPanel>
+                            <TextBlock x:Name="BendFeedbackLabel" Classes="secondary" FontSize="11"
+                                TextWrapping="Wrap" />
+                            <TextBlock x:Name="BendFeedbackDetail" Classes="secondary" FontSize="11"
+                                TextWrapping="Wrap" IsVisible="False" />
+                            <practice:BendFeedbackPlot x:Name="BendPlot" Height="36" />
+                        </StackPanel>
+                    </Border>
                 </Panel>
             </Border>
 

@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
 using Noteriff.App.Audio;
+using Noteriff.Core.Audio;
 using Noteriff.Core.Music;
 using Noteriff.Core.Practice;
 
@@ -295,7 +296,11 @@ public sealed partial class MainView
         }
 
         UpdateRecognitionFeedback(session);
-        if (!session.IsPaused && cursor.Current.NaturalHarmonicMidi is not null &&
+        if (!session.IsPaused && session.InputHarmonicReading is { } harmonic)
+        {
+            SetPracticeStatus(DescribeHarmonic(harmonic));
+        }
+        else if (!session.IsPaused && cursor.Current.NaturalHarmonicMidi is not null &&
             session.HeardHarmonicPitch is { } harmonicPitch)
         {
             var status = DisplayAccidentals(T("Чую {0} · ціль {1}", harmonicPitch.NoteName, cursor.Track.SoundingPitch(cursor.Current)));
@@ -306,13 +311,40 @@ public sealed partial class MainView
 
     private void UpdateRecognitionFeedback(PracticeSession session)
     {
+        UpdateBendFeedback(session.BendFeedback);
         var onnx = session.UsesBasicPitchForCurrentStep;
         var input = session.InputReading;
         PracticeInputLevel.Value = Math.Clamp(input?.LevelDbfs ?? -90, -90, 0);
         var heard = onnx ? session.HeardBasicPitch :
             input?.Chord is { } chord ? string.Join(" + ", chord.Pitches.Select(GuitarTuning.PitchName)) :
             input?.Pitch is { } reading && reading.Confidence >= _preferences.PitchSettings.MinimumConfidence ? reading.NoteName : null;
-        PracticeHeardPitch.Text = T("PracticeLastHeard", DisplayAccidentals(heard ?? "—"));
+        if (!onnx && session.InputChordReading is { } voicing &&
+            (voicing.Pitches.Any(pitch => pitch.HasPeak || pitch.HasWeakSupport) || voicing.UnexpectedOpenPitches.Count > 0))
+        {
+            var clear = voicing.Pitches.Count(pitch => pitch.HasIndependentEvidence);
+            PracticeHeardPitch.Text = T("PracticeChordVoicesHeard", clear, voicing.Pitches.Sum(pitch => pitch.WrittenVoices));
+            var unclear = voicing.Pitches.Where(pitch => !pitch.HasIndependentEvidence || pitch.WrittenVoices > 1)
+                .Select(pitch => GuitarTuning.PitchName(pitch.Midi));
+            var names = string.Join(", ", unclear);
+            var unexpected = string.Join(", ", voicing.UnexpectedOpenPitches.Select(GuitarTuning.PitchName));
+            var hint = string.Join('\n', new[]
+            {
+                names.Length == 0 ? null : T("PracticeChordVoicesUnclear", names),
+                unexpected.Length == 0 ? null : T("PracticeUnexpectedOpenPitches", unexpected)
+            }.Where(text => text is not null));
+            ToolTip.SetTip(PracticeHeardPitch, hint.Length == 0 ? null : DisplayAccidentals(hint));
+        }
+        else
+        {
+            PracticeHeardPitch.Text = T("PracticeLastHeard", DisplayAccidentals(heard ?? "—"));
+            ToolTip.SetTip(PracticeHeardPitch, session.InputHarmonicReading is { } harmonic ?
+                DescribeHarmonic(harmonic) : null);
+        }
+        if (session.InputChordReading is { } diagramVoicing &&
+            diagramVoicing.Pitches.Any(pitch => pitch.HasPeak || pitch.HasWeakSupport))
+            UpdateChordDiagramEvidence(diagramVoicing);
+        else
+            ChordFingering.ShowVoiceEvidence(0, 0);
         PracticeEngine.IsVisible = true;
         var layoutPreview = _audioInput is LayoutPreviewAudioInput;
         PracticeEngine.Text = T(layoutPreview ? "LayoutPreviewAudio" :
@@ -320,6 +352,74 @@ public sealed partial class MainView
         ToolTip.SetTip(PracticeEngine, layoutPreview ? T("BrowserMicrophoneNeedsHttps") :
             session.BasicPitchUnavailable ? T("BasicPitchUnavailable") : null);
         PracticeAttackPrompt.IsVisible = !layoutPreview && session.WaitingForAttack;
+    }
+
+    private static string DescribeHarmonic(HarmonicReading harmonic) => DisplayAccidentals(
+        T(harmonic.MatchesWrittenPitch ? "PracticeHarmonicFeedback" : "PracticeHarmonicPitchMismatch",
+            harmonic.Pitch.NoteName, T(harmonic.HasTechniqueEvidence ? "HarmonicTechniqueEvidence" :
+                harmonic.HasModalEvidence ? "HarmonicSpectrumFits" : "HarmonicSpectrumUnclear")));
+
+    private void UpdateBendFeedback(BendAttempt? attempt)
+    {
+        var compact = Bounds.Width < 700 || Bounds.Height < 500;
+        var peak = attempt?.StablePeak();
+        BendFeedbackCard.IsVisible = attempt is not null && (peak.HasValue || attempt.Finished) &&
+            (!compact || attempt.Finished);
+        if (!BendFeedbackCard.IsVisible || attempt is null)
+        {
+            BendPlot.ShowAttempt(null);
+            return;
+        }
+
+        BendFeedbackCard.Width = compact ? 152 : 186;
+        var peakText = peak is double observed
+            ? T("PracticeBendPeak", 100 * (observed - attempt.Written.Max(point => point.Semitones)))
+            : null;
+        var assessment = attempt.Assessment;
+        BendFeedbackLabel.Text = attempt.Accepted ? T("BendAccepted") :
+            !attempt.Finished ? peakText : T(assessment?.Issue switch
+            {
+                BendIssue.Attack => "BendAttack",
+                BendIssue.Opening => "BendOpening",
+                BendIssue.TooLow => "BendTooLow",
+                BendIssue.TooHigh => "BendTooHigh",
+                BendIssue.Hold => "BendHold",
+                BendIssue.Release => "BendRelease",
+                BendIssue.Companion => "BendCompanion",
+                _ => "BendUnclear"
+            });
+        var detail = attempt.Finished && !attempt.Accepted && assessment is
+            { ErrorCents: double error, ToleranceCents: double tolerance, Issue: BendIssue.Opening or BendIssue.TooLow or BendIssue.TooHigh or BendIssue.Release }
+            ? T("BendCheckpointError", error, tolerance) : peakText;
+        if (attempt.Finished && !attempt.Accepted && assessment?.StringNumber is int course && course != attempt.Note.StringNumber)
+            detail = T("BendFeedbackString", course, detail ?? "");
+        BendFeedbackDetail.Text = detail;
+        BendFeedbackDetail.IsVisible = attempt.Finished && !string.IsNullOrEmpty(detail);
+        BendPlot.IsVisible = peak.HasValue;
+        BendPlot.ShowAttempt(peak.HasValue ? attempt : null);
+    }
+
+    private void UpdateChordDiagramEvidence(ChordReading voicing)
+    {
+        var clear = 0;
+        var unclear = 0;
+        if (_cursor is { } cursor && _chordHints?.At(cursor.Index).Current is { } shape && !shape.IsArpeggio &&
+            Equals(shape, _shownChordHints.Current))
+            for (var index = 0; index < shape.Strings.Count; index++)
+            {
+                if (shape.Strings[index].Fret is not int fret)
+                    continue;
+                var stringIndex = shape.Strings.Count - 1 - index;
+                var midi = cursor.Track.OpenPitches[stringIndex] + fret;
+                var pitch = voicing.Pitches.FirstOrDefault(pitch => pitch.Midi == midi);
+                if (pitch.WrittenVoices == 0)
+                    continue;
+                if (pitch is { HasIndependentEvidence: true, WrittenVoices: 1 })
+                    clear |= 1 << index;
+                else
+                    unclear |= 1 << index;
+            }
+        ChordFingering.ShowVoiceEvidence(clear, unclear);
     }
 
     private void ShowTempoResult(TempoResult result)
@@ -520,6 +620,7 @@ public sealed partial class MainView
             }
         }
         _attemptKey = null;
+        UpdateBendFeedback(completed ? session.BendFeedback : null);
         if (_closeWhenPracticeStops)
         {
             if (DesktopWindow is { } window)
@@ -582,6 +683,8 @@ public sealed partial class MainView
             PracticeEngine.IsVisible = false;
             PracticeInputLevel.Value = -90;
             PracticeHeardPitch.Text = T("PracticeLastHeard", "—");
+            ToolTip.SetTip(PracticeHeardPitch, null);
+            ChordFingering.ShowVoiceEvidence(0, 0);
             PracticeAttackPrompt.IsVisible = false;
         }
         PreviousButton.IsEnabled = !timed && !_practiceBusy && _cursor?.CanMovePrevious == true;

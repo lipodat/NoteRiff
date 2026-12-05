@@ -24,4 +24,5 @@ public sealed class PitchMatcher(double centsTolerance, double minimumConfidence
     }
 
     internal bool IsWithinTolerance(double cents) => Math.Abs(cents) <= centsTolerance;
+    internal double CentsTolerance => centsTolerance;
 }

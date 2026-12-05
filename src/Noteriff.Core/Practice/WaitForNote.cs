@@ -16,6 +16,8 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
     private int _bendStage;
     private int _missingBendFrames;
     private double? _lastBendMidi;
+    private ChordBendProgress? _chordBend;
+    public BendAssessment? CurrentBendAssessment { get; private set; }
     internal double BendSpeed { get; set; } = 1;
     private int _framesSinceMutedAttack;
     private bool _heardPitchAfterMutedAttack;
@@ -28,7 +30,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         _requiresAttack || cursor.IsUnison || cursor.IsMixedStrum || cursor.RepeatsRingingPitch ||
         cursor.RingingNote?.RequiresNewPluck == true || cursor.IsSingleMutedNote || cursor.Chord?.AllowsMutedStrum == true;
     public bool WaitingForAttack => RequiresAttack && _bendStage == 0 && _attackFramesLeft == 0 &&
-        (cursor.BendTargets.Count == 0 || _matchingFrames == 0);
+        _chordBend?.HasStarted != true && (cursor.BendTargets.Count == 0 || _matchingFrames == 0);
     internal bool IsFinishingBendRelease
     {
         get
@@ -55,7 +57,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         get
         {
             if (!cursor.HasPracticeSteps || cursor.UnsupportedTechnique is not null || cursor.Current.Bend is not null ||
-                cursor.Current.NaturalHarmonicMidi is not null ||
+                cursor.Current.NaturalHarmonicMidi is not null || cursor.Harmonic is not null ||
                 (cursor.Current.Legato is not null && cursor.AttackPitches.Length != 1) || cursor.IsBendChord ||
                 cursor.IsSingleMutedNote || cursor.IsMixedStrum ||
                 cursor.Chord is { AllowsMutedStrum: true } or { IsOctave: true } or { MajorThirdOverDoubledRoot: not null })
@@ -126,6 +128,7 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
 
     internal bool MatchesCurrent(AudioAnalysisFrame reading)
     {
+        CurrentBendAssessment = null;
         if (IsPaused || IsComplete || cursor.UnsupportedTechnique is not null)
             return false;
 
@@ -168,10 +171,12 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
             if (ringingPluck || reading.HasAttack)
                 _attackFramesLeft = AttackWindowFrames;
             // A confirmed onset can lead into a written hold longer than the attack window.
-            if (targets.Count == 0 || _matchingFrames == 0)
+            if (_chordBend?.HasStarted != true && (targets.Count == 0 || _matchingFrames == 0))
             {
                 if (_attackFramesLeft == 0)
                 {
+                    if (targets.Count > 0 || chord?.BendVoices.Count > 0)
+                        CurrentBendAssessment = new BendAssessment(0, BendIssue.Attack);
                     _matchingFrames = 0;
                     return false;
                 }
@@ -180,6 +185,29 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         }
 
         var isPolyphonic = chord is { IsOctave: false };
+        if (chord is { BendVoices.Count: > 0 } &&
+            (reading.ChordBend is not null || _chordBend is not null))
+        {
+            if (reading.HasAttack && _chordBend?.HasStarted == true &&
+                reading.ChordBend is { } bent && bent.Voices.Zip(chord.BendVoices)
+                    .All(pair => pair.First.Semitones is double offset &&
+                        matcher.IsWithinTolerance((offset - pair.Second.Offsets[0]) * 100)))
+                _chordBend = null;
+            _chordBend ??= new ChordBendProgress(chord);
+            var matched = _chordBend.Observe(reading.ChordBend, matcher, BendSpeed);
+            CurrentBendAssessment = _chordBend.Assessment;
+            return matched;
+        }
+        if (cursor.Harmonic is { } harmonic && (reading.Harmonic is not null || harmonic.Articulation != HarmonicArticulation.Natural))
+        {
+            if (reading.Harmonic is { MatchesWrittenPitch: true, HasCompetingSource: false } heard &&
+                ReferenceEquals(heard.Target, harmonic) &&
+                (harmonic.Articulation == HarmonicArticulation.Natural || heard.HasModalEvidence) &&
+                matcher.Matches(heard.Pitch, heard.Pitch.Midi))
+                return Confirm(heard.Pitch.Cents);
+            _matchingFrames = 0;
+            return false;
+        }
         return targets.Count > 0
             ? ObserveBend(reading, midi, targets)
             : ObservePitch(reading, chord, midi, isPolyphonic, freshSpectralPitch);
@@ -312,11 +340,13 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
     {
         if (reading.Pitch is not { } estimate || !matcher.TryGetMidi(estimate, out var soundingMidi))
         {
+            var stage = _bendStage;
             _matchingFrames = 0;
             _lastBendMidi = null;
             // A moving pitch can briefly be undetectable in the analysis window.
             if (_bendStage > 0 && ++_missingBendFrames >= BendGapFrames)
                 ClearPendingAudio();
+            CurrentBendAssessment = new BendAssessment(stage, BendIssue.Unclear);
             return false;
         }
 
@@ -325,6 +355,8 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         var adaptive = cursor.BendHolds is not null || IsShortBend();
         if (adaptive && !IsInsideBendRange(offset, targets))
         {
+            CurrentBendAssessment = BendAssessment.AtPitch(_bendStage, targets,
+                offset - targets[_bendStage], matcher.CentsTolerance, matched: false);
             _bendStage = 0;
             _matchingFrames = 0;
             _lastBendMidi = null;
@@ -350,7 +382,10 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
             error > 0 && error <= Math.Min(.60, distance * .30) &&
             previousPitch is double previous && previous > soundingMidi &&
             IsNearBendTarget(Math.Max(0, error - (previous - soundingMidi)), distance);
-        if (!IsNearBendTarget(error, distance) && !heardRisingEntrance && !heardRelease)
+        var reached = IsNearBendTarget(error, distance) || heardRisingEntrance || heardRelease;
+        CurrentBendAssessment = BendAssessment.AtPitch(_bendStage, targets, error,
+            Math.Min(matcher.CentsTolerance, distance * 45), reached);
+        if (!reached)
         {
             _matchingFrames = 0;
             return false;
@@ -361,6 +396,8 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
         if (!hasNext)
             return true;
         _bendStage++;
+        CurrentBendAssessment = new BendAssessment(_bendStage,
+            targets[_bendStage] < targets[_bendStage - 1] ? BendIssue.Release : BendIssue.TooLow);
         _matchingFrames = 0;
         return false;
     }
@@ -425,11 +462,13 @@ public sealed class WaitForNote(PracticeCursor cursor, PitchMatcher matcher)
 
     public void ClearPendingAudio()
     {
+        CurrentBendAssessment = null;
         _matchingFrames = 0;
         _attackFramesLeft = 0;
         _bendStage = 0;
         _missingBendFrames = 0;
         _lastBendMidi = null;
+        _chordBend = null;
         _framesSinceMutedAttack = 0;
         _heardPitchAfterMutedAttack = false;
         _legatoSource = 0;

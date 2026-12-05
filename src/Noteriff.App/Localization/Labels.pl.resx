@@ -35,6 +35,26 @@
   <data name="PracticeSections" xml:space="preserve"><value>Sekcje</value></data>
   <data name="PreviousPracticeResult" xml:space="preserve"><value>Trafienia: {0}/{1} w poprzedniej próbie, {2}/{1} teraz</value></data>
   <data name="PracticeLastHeard" xml:space="preserve"><value>Słychać {0}</value></data>
+  <data name="PracticeChordVoicesHeard" xml:space="preserve"><value>Wyraźne głosy: {0}/{1}</value></data>
+  <data name="PracticeChordVoicesUnclear" xml:space="preserve"><value>Niewyraźne głosy: {0}</value></data>
+  <data name="PracticeUnexpectedOpenPitches" xml:space="preserve"><value>Możliwe dodatkowe puste struny: {0}</value></data>
+  <data name="PracticeBendPeak" xml:space="preserve"><value>Szczyt podciągnięcia: {0:+0;-0;0} ¢</value></data>
+  <data name="BendAccepted" xml:space="preserve"><value>Podciągnięcie zaliczone</value></data>
+  <data name="BendAttack" xml:space="preserve"><value>Uderz strunę od nowa</value></data>
+  <data name="BendOpening" xml:space="preserve"><value>Początkowa wysokość poza celem</value></data>
+  <data name="BendTooLow" xml:space="preserve"><value>Podciągnij wyżej</value></data>
+  <data name="BendTooHigh" xml:space="preserve"><value>Podciągnij trochę mniej</value></data>
+  <data name="BendHold" xml:space="preserve"><value>Utrzymaj wysokość dłużej</value></data>
+  <data name="BendRelease" xml:space="preserve"><value>Zwolnienie było nieczytelne</value></data>
+  <data name="BendCompanion" xml:space="preserve"><value>Pozostałe dźwięki akordu nieczytelne</value></data>
+  <data name="BendUnclear" xml:space="preserve"><value>Wysokość podciągnięcia nieczytelna</value></data>
+  <data name="BendCheckpointError" xml:space="preserve"><value>Najbliżej {0:+0;-0;0}¢ · ±{1:0.#}¢</value></data>
+  <data name="BendFeedbackString" xml:space="preserve"><value>Struna {0} · {1}</value></data>
+  <data name="PracticeHarmonicFeedback" xml:space="preserve"><value>Wysokość {0} pasuje · {1}</value></data>
+  <data name="PracticeHarmonicPitchMismatch" xml:space="preserve"><value>Wysokość {0} poza celem · {1}</value></data>
+  <data name="HarmonicSpectrumFits" xml:space="preserve"><value>widmo pasuje</value></data>
+  <data name="HarmonicTechniqueEvidence" xml:space="preserve"><value>atak przypomina flażolet</value></data>
+  <data name="HarmonicSpectrumUnclear" xml:space="preserve"><value>niepewna technika</value></data>
   <data name="SamePitchDifferentString" xml:space="preserve"><value>ten sam dźwięk na innej strunie</value></data>
   <data name="SilentPractice" xml:space="preserve"><value>Bez metronomu</value></data>
   <data name="AudibleCountIn" xml:space="preserve"><value>Tylko odliczanie</value></data>

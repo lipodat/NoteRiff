@@ -30,9 +30,15 @@ internal sealed class PracticeSession(
     private UInt128 _heardBasicPitch;
     private readonly Queue<BasicPitchFrame> _recentOnsets = [];
     private readonly Queue<double> _acousticAttacks = [];
+    private BendAttempt? _bendAttempt;
+    public BendAttempt? BendFeedback => _bendAttempt;
 
     public Exception? Failure => audio.Failure;
     public AudioAnalysisFrame? InputReading => audio.LatestReading;
+    public ChordReading? InputChordReading => InputReading?.ChordReading is { } reading &&
+        ReferenceEquals(reading.Target, cursor.Chord) ? reading : null;
+    public HarmonicReading? InputHarmonicReading => InputReading?.Harmonic is { } reading &&
+        ReferenceEquals(reading.Target, cursor.Harmonic) ? reading : null;
     public bool IsPaused => tempo?.IsPaused ?? practice.IsPaused;
     public bool IsComplete => practice.IsComplete;
     public bool WaitingForAttack => !IsPaused && (tempo?.WaitingForAttack ?? practice.WaitingForAttack);
@@ -47,7 +53,8 @@ internal sealed class PracticeSession(
     public PracticeSummary Summary { get; } = new(cursor.Track);
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
     private static AudioTarget? TargetFor(PracticeCursor cursor) =>
-        cursor.Chord is not null || cursor.RingingNote is not null ? new(cursor.Chord, cursor.RingingNote)
+        cursor.Harmonic is { } harmonic ? new(null, null, Harmonic: harmonic)
+        : cursor.Chord is not null || cursor.RingingNote is not null ? new(cursor.Chord, cursor.RingingNote)
         : cursor.BendTargets.Count > 0 && !cursor.IsMixedStrum ? new(null, null, cursor.Track.MidiPitch(cursor.Current))
         : null;
 
@@ -123,6 +130,7 @@ internal sealed class PracticeSession(
             if (reset)
             {
                 practice.ClearPendingAudio();
+                _bendAttempt = null;
                 _acousticAttacks.Clear();
                 _previousHarmonicMidi = null;
                 if (!practice.IsPaused && interrupted)
@@ -132,6 +140,7 @@ internal sealed class PracticeSession(
             var expected = cursor.Current;
             var expectedIndex = cursor.Index;
             var expectedChord = cursor.Chord;
+            RecordBend(observation);
             var basicPitchCurrent = BasicPitchActive && practice.SupportsBasicPitch;
             if (BasicPitchActive && observation.Reading is { HasAttack: true })
             {
@@ -144,6 +153,7 @@ internal sealed class PracticeSession(
             var matched = (!BasicPitchActive || observation.CapturedAt > _basicPitchAfter) &&
                 (!basicPitchCurrent || expected.Legato is not null) &&
                 observation.Reading is { } reading && practice.Observe(reading);
+            ReviewBend(expectedIndex, matched, observation.CapturedAt);
             if (!practice.IsPaused)
             {
                 if (!matched && expected.NaturalHarmonicMidi is not null && cursor.UnsupportedTechnique is null)
@@ -239,6 +249,7 @@ internal sealed class PracticeSession(
     public void TogglePause()
     {
         DiscardQueuedObservations();
+        _bendAttempt = null;
         if (tempo is not null)
         {
             var now = Now;
@@ -279,6 +290,8 @@ internal sealed class PracticeSession(
 
         void Report(TempoResult result)
         {
+            if (result.Outcome == PracticeOutcome.Missed)
+                FinishBend(cursor.Index);
             Summary.Record(result.Beat, result.Outcome);
             report(result);
         }
@@ -311,7 +324,10 @@ internal sealed class PracticeSession(
             if (capturedAt < _tempoScoredThrough)
                 continue;
             if (reset)
+            {
                 tempo.ClearPendingAudio();
+                _bendAttempt = null;
+            }
             _tempoScoredThrough = capturedAt;
             var attackTime = observation.AttackAt - inputLatencySeconds;
             if (Advance(capturedAt, interrupted, attackTime))
@@ -321,7 +337,9 @@ internal sealed class PracticeSession(
                 continue;
 
             var expected = cursor.Current;
+            RecordBend(observation);
             var matched = observation.Reading is { } reading && tempo.Observe(reading, attackTime);
+            ReviewBend(cursor.Index, matched, observation.CapturedAt);
             if (matched)
             {
                 Summary.Record(expected.Beat, PracticeOutcome.Accepted, tempo.AcceptedAttackOffsetSeconds);
@@ -343,6 +361,61 @@ internal sealed class PracticeSession(
             tempo.ClearPendingAudio();
             Advance(stallBoundary, audioGap: true);
         }
+    }
+
+    private void RecordBend(AudioObservation observation)
+    {
+        if (IsPaused || IsComplete || observation.Reading is not { } reading)
+            return;
+
+        var index = cursor.Index;
+        if (_bendAttempt?.Index != index || reading.HasAttack && _bendAttempt is { Accepted: false } previous &&
+            (previous.Finished || observation.CapturedAt - previous.Start > previous.Duration))
+        {
+            if (cursor.BendTargets.Count == 0 && cursor.Chord?.BendVoices.Count is not > 0)
+                return;
+            var note = cursor.Current.Bend is not null ? cursor.Current :
+                cursor.Track.Notes.Skip(index).TakeWhile(note => note.Beat == cursor.Current.Beat)
+                    .FirstOrDefault(note => note.Bend is not null);
+            if (note.Bend is null || reading.Pitch is null && reading.ChordBend is null && !reading.HasAttack)
+                return;
+            var map = cursor.Track.Tempo;
+            var duration = (map.SecondsAt(note.Beat + note.Duration) - map.SecondsAt(note.Beat)) / ((tempo?.SpeedPercent ?? 100) / 100);
+            _bendAttempt = new BendAttempt(index, note, observation.AttackAt ?? observation.CapturedAt, duration);
+        }
+
+        if (_bendAttempt is not { Finished: false } attempt)
+            return;
+        var progress = (observation.CapturedAt - attempt.Start) / attempt.Duration;
+        if (progress is < 0 or > 1.25 || attempt.Heard.Count >= 300)
+            return;
+        var baseMidi = cursor.Track.MidiPitch(attempt.Note);
+        var offset = reading.ChordBend is { } chord && ReferenceEquals(chord.Target, cursor.Chord)
+            ? chord.Voices.FirstOrDefault(voice => voice.StringNumber == attempt.Note.StringNumber).Semitones
+            : reading.Pitch?.CentsFromMidi(baseMidi) / 100;
+        attempt.Heard.Add((progress, offset));
+    }
+
+    private void FinishBend(int index)
+    {
+        if (_bendAttempt is { } attempt && attempt.Index == index)
+            attempt.Finished = true;
+    }
+
+    private void ReviewBend(int index, bool matched, double capturedAt)
+    {
+        if (_bendAttempt is not { } attempt || attempt.Index != index || attempt.Accepted)
+            return;
+        if (matched)
+        {
+            attempt.Accepted = true;
+            attempt.Finished = true;
+            return;
+        }
+        if (!attempt.Finished)
+            attempt.Observe(tempo is null ? practice.CurrentBendAssessment : tempo.CurrentBendAssessment);
+        if (tempo is null && capturedAt - attempt.Start >= 1.25 * attempt.Duration)
+            attempt.Finished = true;
     }
 
     public bool RestartWaitLoop()
@@ -368,6 +441,7 @@ internal sealed class PracticeSession(
 
     public void PositionChanged()
     {
+        _bendAttempt = null;
         audio.SetTarget(TargetFor(cursor));
         DiscardQueuedObservations();
         practice.RequireFreshAttack();

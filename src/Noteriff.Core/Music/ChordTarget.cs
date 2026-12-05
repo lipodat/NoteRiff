@@ -1,6 +1,8 @@
 namespace Noteriff.Core.Music;
 
 internal readonly record struct ChordTone(double Midi, bool IsQuiet);
+public sealed record BendVoiceTarget(int StringNumber, double BaseMidi, IReadOnlyList<double> Offsets,
+    IReadOnlyList<double>? HoldSeconds);
 
 public sealed record ChordTarget
 {
@@ -19,8 +21,13 @@ public sealed record ChordTarget
     public int LowerMidi => Pitches[0];
     public int UpperMidi => Pitches[^1];
     public bool AllowsMutedStrum { get; init; }
+    internal IReadOnlyList<int>? WrittenPitches { get; init; }
+    internal IReadOnlyList<int> HeldPitches { get; init; } = [];
+    internal IReadOnlyList<int> UnplayedOpenPitches { get; init; } = [];
     internal ChordTone[]? BendOpening { get; init; }
     internal ChordTone[]? BendPeak { get; init; }
+    public IReadOnlyList<BendVoiceTarget> BendVoices { get; internal init; } = [];
+    internal ChordTone[] FixedBendTones { get; init; } = [];
     internal int? MajorThirdOverDoubledRoot { get; init; }
     public bool AcceptsBendPeak => !IsOctave && BendPeak is not null;
     internal bool CanUseShortWindow { get; }

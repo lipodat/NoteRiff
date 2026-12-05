@@ -12,6 +12,26 @@ namespace Noteriff.App.Tests;
 [Collection("Guitar Pro import")]
 public sealed class GuitarProImporterTests
 {
+    [Theory]
+    [InlineData(HarmonicType.Artificial, HarmonicArticulation.Artificial)]
+    [InlineData(HarmonicType.Pinch, HarmonicArticulation.Pinch)]
+    public void ImportsTheWrittenHarmonicArticulationForPractice(HarmonicType type, HarmonicArticulation expected)
+    {
+        var score = ScoreLoader.LoadAlphaTex(":4 5.2 3.2 5.2 3.2");
+        var note = score.Tracks[0].Staves[0].Bars[0].Voices[0].Beats[0].Notes[0];
+        note.HarmonicType = type;
+        note.HarmonicValue = 12;
+        var export = new Gp7Exporter().Export(score, new AlphaTab.Settings());
+        var bytes = Enumerable.Range(0, (int)export.Length).Select(index => (byte)export[index]).ToArray();
+
+        var track = Assert.Single(GuitarProImporter.Read(bytes, "Harmonic").Tracks);
+        var cursor = new PracticeCursor(track);
+        Assert.Null(cursor.UnsupportedTechnique);
+        Assert.Equal(expected, cursor.Harmonic?.Articulation);
+        Assert.Equal(64, cursor.Harmonic?.BaseMidi);
+        Assert.Equal(76, cursor.Harmonic?.WrittenMidi);
+    }
+
     [Fact]
     public void AppliesTempoAutomationAtItsPositionWithinTheMeasure()
     {

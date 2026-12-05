@@ -10,7 +10,8 @@ public sealed class PracticeCursor
     private readonly record struct Step(int Index, TabNote Note, long[] Pitches, ChordTarget? Chord, string? UnsupportedTechnique,
         bool IsUnison = false, bool IsMixedStrum = false, RingingNoteTarget? RingingNote = null, bool RepeatsRingingPitch = false,
         IReadOnlyList<double>? BendTargets = null, bool IsBendChord = false,
-        IReadOnlyList<double>? BendHolds = null, int? BendTailId = null, bool IsPartialHarmonic = false);
+        IReadOnlyList<double>? BendHolds = null, int? BendTailId = null, bool IsPartialHarmonic = false,
+        HarmonicTarget? Harmonic = null);
     private readonly Step[] _steps;
     private int _position;
     private int _firstStep;
@@ -82,9 +83,20 @@ public sealed class PracticeCursor
                 .Order().ToArray();
             var canMatchTogether = attacks.Count is >= 2 and <= TablatureTrack.StringCount && pitches[^1] <= 127 &&
                 attacks.All(note => note.UnsupportedTechnique is null);
-            var chord = canMatchTogether ? FindChord(pitches, mutedOnly) : null;
+            var chord = canMatchTogether ? FindChord(pitches, mutedOnly, bendChord) : null;
             if (bendChord && chord is { AllowsMutedStrum: false })
                 chord = WithBentVoicings(chord, exercise, targets);
+            if (chord is { WrittenPitches: not null, AllowsMutedStrum: false })
+            {
+                var heldPitches = ringing.OfType<TabNote>().Where(note =>
+                    (note.IsLetRing || note.Beat + note.Duration > beat) &&
+                    attacks.All(attack => attack.StringNumber != note.StringNumber))
+                    .Select(note => (int)exercise.MidiPitch(note)).Distinct().ToArray();
+                var unplayed = exercise.OpenPitches.Where((pitch, index) =>
+                    !heldPitches.Contains(pitch) && !pitches.Contains(pitch) &&
+                    attacks.All(attack => attack.StringNumber != index + 1)).Distinct().ToArray();
+                chord = chord with { HeldPitches = heldPitches, UnplayedOpenPitches = unplayed };
+            }
             var singleTarget = canMatchTogether && !mutedOnly && pitches.All(pitch => pitch == pitches[0]);
             var unsupported = !partialHarmonic && attacks.Count > 1 && chord is null && !singleTarget
                 ? "акорд" : targets[0].UnsupportedTechnique;
@@ -92,7 +104,7 @@ public sealed class PracticeCursor
             RingingNoteTarget? ringingNote = null;
             var repeatsRingingPitch = false;
             if ((attacks.Count == 1 || partialHarmonic) && !mutedOnly && unsupported is null &&
-                target.Bend is null && target.NaturalHarmonicMidi is null)
+                target.Bend is null && target.NaturalHarmonicMidi is null && target.HarmonicArticulation is null)
             {
                 var pitch = pitches[0];
                 var otherStringRinging = false;
@@ -148,12 +160,24 @@ public sealed class PracticeCursor
 
             var (bendTargets, bendHolds) = attacks.Count == 1 && !mutedOnly && target.Bend is not null
                 ? GetTimedBend(exercise.Tempo, target) : (null, null);
+            HarmonicTarget? harmonic = null;
+            if (attacks.Count == 1 && unsupported is null && !mutedOnly &&
+                (target.HarmonicArticulation is not null || target.NaturalHarmonicMidi is not null))
+            {
+                var articulation = target.HarmonicArticulation ?? HarmonicArticulation.Natural;
+                var openMidi = exercise.OpenPitches[target.StringNumber - 1];
+                var baseMidi = articulation == HarmonicArticulation.Natural ? openMidi : openMidi + target.Fret;
+                var otherPitches = ringing.OfType<TabNote>().Where(note => note.StringNumber != target.StringNumber &&
+                    (note.IsLetRing || note.Beat + note.Duration >= beat - HarmonicTailBeats))
+                    .Select(note => (int)exercise.MidiPitch(note)).Distinct().ToArray();
+                harmonic = new HarmonicTarget(articulation, baseMidi, target.NaturalHarmonicMidi ?? target.WrittenHarmonicMidi, otherPitches);
+            }
             steps.Add(new Step(firstIndex, target, pitches, chord, unsupported,
                 IsUnison: singleTarget && !mixed, IsMixedStrum: mixed && unsupported is null,
                 RingingNote: ringingNote, RepeatsRingingPitch: repeatsRingingPitch,
                 BendTargets: bendTargets ?? (targets.Count == 1 && !mutedOnly ? GetBendTargets(target) : null),
                 IsBendChord: bendChord && unsupported is null, BendHolds: bendHolds, BendTailId: target.SourceId,
-                IsPartialHarmonic: partialHarmonic));
+                IsPartialHarmonic: partialHarmonic, Harmonic: harmonic));
             foreach (var attack in attacks)
                 ringing[attack.StringNumber - 1] = attack is { IsDead: false, Bend: null, UnsupportedTechnique: null }
                     ? attack : null;
@@ -172,6 +196,7 @@ public sealed class PracticeCursor
     public TabNote Current => _steps[_position].Note;
     internal ReadOnlySpan<long> AttackPitches => _steps[_position].Pitches;
     public ChordTarget? Chord => _steps[_position].Chord;
+    public HarmonicTarget? Harmonic => _steps[_position].Harmonic;
     public bool IsSingleMutedNote => Current.IsDead && Chord is null && UnsupportedTechnique is null;
     public IReadOnlyList<double> BendTargets => _steps[_position].BendTargets ?? [];
     internal IReadOnlyList<double>? BendHolds => _steps[_position].BendHolds;
@@ -285,14 +310,14 @@ public sealed class PracticeCursor
         return MoveTo(previous);
     }
 
-    private static ChordTarget? FindChord(long[] pitches, bool mutedOnly)
+    private static ChordTarget? FindChord(long[] pitches, bool mutedOnly, bool hasBend)
     {
         // A doubled note can share its fundamental with a harmonic from another string.
         var required = pitches.Length == 2
             ? pitches.Distinct()
             : pitches.DistinctBy(pitch => pitch % 12);
         var targetPitches = required.Select(pitch => (int)pitch).ToArray();
-        if (targetPitches.Length < 2)
+        if (targetPitches.Length < 2 && !hasBend)
             return null;
 
         var root = targetPitches[0];
@@ -301,6 +326,7 @@ public sealed class PracticeCursor
         return new ChordTarget(targetPitches)
         {
             AllowsMutedStrum = mutedOnly,
+            WrittenPitches = pitches.Length > 2 ? Array.AsReadOnly(pitches.Select(pitch => (int)pitch).ToArray()) : null,
             MajorThirdOverDoubledRoot = hasDoubledRootAndUpperThird ? root + 16 : null
         };
     }
@@ -325,7 +351,22 @@ public sealed class PracticeCursor
         // If two voices converge on one pitch, a single sounding string is ambiguous.
         var canCheckPeak = !peak.SequenceEqual(opening) &&
             peak.Zip(peak.Skip(1), (lower, upper) => upper.Midi - lower.Midi).All(gap => gap >= 1);
-        return chord with { BendOpening = opening, BendPeak = canCheckPeak ? peak : null };
+        var bendVoices = new List<BendVoiceTarget>();
+        foreach (var note in notes)
+        {
+            var (timedOffsets, holds) = GetTimedBend(track.Tempo, note);
+            if ((timedOffsets ?? GetBendTargets(note)) is { Count: > 1 } offsets)
+                bendVoices.Add(new BendVoiceTarget(note.StringNumber, track.MidiPitch(note), offsets, holds));
+        }
+        return chord with
+        {
+            BendOpening = opening,
+            BendPeak = canCheckPeak ? peak : null,
+            BendVoices = bendVoices.ToArray(),
+            FixedBendTones = notes.Where(note => note.Bend is null)
+                .Select(note => new ChordTone(track.MidiPitch(note), note.Articulation.HasFlag(NoteArticulation.Ghost)))
+                .Distinct().ToArray()
+        };
     }
 
     private static bool IsHarmonicOf(long pitch, long lower)

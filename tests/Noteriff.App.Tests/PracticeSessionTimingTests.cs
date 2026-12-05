@@ -9,6 +9,36 @@ namespace Noteriff.App.Tests;
 
 public sealed class PracticeSessionTimingTests
 {
+    [Theory]
+    [InlineData(-50, BendIssue.TooLow)]
+    [InlineData(50, BendIssue.TooHigh)]
+    public void ReportsWhyABendWasNotAcceptedAndIgnoresOneFrameInTheDisplayedPeak(int cents, BendIssue issue)
+    {
+        var audio = new QueuedInput();
+        var cursor = new PracticeCursor(new TablatureTrack("Bend", 1,
+            [new TabNote(0, 3, 9, 1) { Bend = new(2, BendMotion.Rise) }]));
+        var setup = new AudioPracticeSetup(new("test", "Test input"), 0, new PitchSettings(), 35);
+        var session = new PracticeSession(audio, cursor, new WaitForNote(cursor, new PitchMatcher(35, .85)),
+            new PracticeSessionLog("Bend", setup, null), NullLogger.Instance, null);
+        AudioAnalysisFrame Pitch(double midi, bool attack = false) =>
+            new(-24, new PitchEstimate(440 * Math.Pow(2, (midi - 69) / 12), .99), attack);
+        audio.Enqueue(new(1, Pitch(64, true), 1.0, 0));
+        audio.Enqueue(new(2, Pitch(66 + cents / 100d), 1.02, 0));
+        audio.Enqueue(new(3, Pitch(66 + cents / 100d), 1.04, 0));
+        audio.Enqueue(new(4, Pitch(67), 1.06, 0));
+        audio.Enqueue(new(5, Pitch(66 + cents / 100d), 1.08, 0));
+        audio.Enqueue(new(6, new AudioAnalysisFrame(-100, null), 1.65, 0));
+
+        Assert.False(session.TryReadAccepted(out _));
+        var attempt = Assert.IsType<BendAttempt>(session.BendFeedback);
+        Assert.True(attempt.Finished);
+        Assert.False(attempt.Accepted);
+        Assert.Equal(issue, attempt.Assessment?.Issue);
+        Assert.Equal(cents, attempt.Assessment!.Value.ErrorCents!.Value, 5);
+        Assert.Equal(35, attempt.Assessment.Value.ToleranceCents);
+        Assert.Equal(2 + cents / 100d, attempt.StablePeak()!.Value, 5);
+    }
+
     [Fact]
     public void ADelayedModelOnsetCannotAdvanceTheNextStringAfterClassicLegatoAcceptance()
     {

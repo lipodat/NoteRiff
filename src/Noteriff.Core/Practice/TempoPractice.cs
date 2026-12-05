@@ -26,6 +26,7 @@ public sealed class TempoPractice
     private bool _matched;
     private bool _interrupted;
     private double? _pendingAttackOffset;
+    public BendAssessment? CurrentBendAssessment => _recognizer.CurrentBendAssessment;
 
     public TempoPractice(PracticeCursor cursor, PitchMatcher matcher, double time, double speedPercent)
     {
@@ -164,7 +165,8 @@ public sealed class TempoPractice
     {
         var note = _cursor.Current;
         var onset = SecondsAt(note.Beat);
-        var deadline = _cursor.BendTargets.Count > 0
+        var bend = _cursor.BendTargets.Count > 0 || _cursor.Chord?.BendVoices.Count > 0;
+        var deadline = bend
             ? SecondsAt(note.Beat + note.Duration) + 0.08 * Speed
             : onset + (_cursor.Chord is null ? 0.16 : 0.20) * TimingWindowSpeed;
         if (_cursor.LoopBeats is not null)
@@ -174,7 +176,7 @@ public sealed class TempoPractice
 
         var next = SecondsAt(nextBeat);
         var nextWindow = next - EarlyAllowance(next - onset);
-        if (_cursor.BendTargets.Count == 0 || _matched ||
+        if (!bend || _matched ||
             attackTime is double attack && PositionAt(attack) >= nextWindow)
             return Math.Min(deadline, nextWindow);
 

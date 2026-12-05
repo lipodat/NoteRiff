@@ -13,7 +13,8 @@ public sealed class ChordShape
     private static readonly (string Frets, string Fingers)[] BarreShapes =
     [
         ("022100", "134211"), ("022000", "134111"),
-        ("x02210", "x13421"), ("x02220", "x12341"), ("x0222x", "x1234x")
+        ("x02210", "x13421"), ("x02220", "x12341"), ("x0222x", "x1234x"),
+        ("x0202x", "x1314x")
     ];
 
     internal ChordShape(string? name, ChordString[] strings, bool isArpeggio = false)
@@ -60,8 +61,41 @@ public sealed class ChordShape
         var name = pitches.Count == playedCount ? ChordDictionary.Identify(pitches) : null;
         if (attacksOnly && name is null)
             return null;
-        FillMissingFingers(strings, SuggestFingers(strings, name));
+        FillPracticeFingers(strings, name);
         return new ChordShape(name, strings);
+    }
+
+    internal static void FillPracticeFingers(ChordString[] strings, string? name)
+    {
+        var suggestion = SuggestFingers(strings, name);
+        if (suggestion is null && name is not null && ChordDictionary.IsBasicName(name))
+        {
+            var frets = strings.Select(course => course.Fret ?? -1).ToArray();
+            var stopped = frets.Where(fret => fret > 0).ToArray();
+            if (stopped.Length > 0 && stopped.Max() - stopped.Min() <= 3)
+            {
+                var lowest = stopped.Min();
+                // A movable shape can omit strings or keep an open bass outside its barre.
+                if (stopped.Length >= 3)
+                {
+                    foreach (var (pattern, fingers) in BarreShapes)
+                    {
+                        if (!frets.Select((fret, index) => fret switch
+                            {
+                                0 => pattern[index] == 'x',
+                                > 0 => pattern[index] != 'x' && fret == lowest + pattern[index] - '0',
+                                _ => true
+                            }).All(matches => matches))
+                            continue;
+                        suggestion = fingers;
+                        break;
+                    }
+                }
+                if (suggestion is null && ChordVoicings.TryFingers(frets, out var playable))
+                    suggestion = new string(playable.Select(course => (char)('0' + (course.Finger ?? 0))).ToArray());
+            }
+        }
+        FillMissingFingers(strings, suggestion);
     }
 
     internal static void FillMissingFingers(ChordString[] strings, string? suggestion)

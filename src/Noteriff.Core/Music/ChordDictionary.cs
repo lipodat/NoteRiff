@@ -101,6 +101,14 @@ public static class ChordDictionary
 
     public static IReadOnlyList<ChordShape> Voicings(ChordEntry entry) => ChordVoicings.Create(entry);
 
+    internal static bool IsBasicName(string name)
+    {
+        var slash = name.IndexOf('/');
+        var rootLength = name.Length > 1 && name[1] is '♯' or '♭' ? 2 : 1;
+        var quality = name.AsSpan(rootLength, (slash < 0 ? name.Length : slash) - rootLength);
+        return quality is "" or "m" or "5" or "7" or "maj7" or "m7" or "sus2" or "sus4";
+    }
+
     internal static int Mask(IEnumerable<int> intervals)
     {
         var mask = 0;

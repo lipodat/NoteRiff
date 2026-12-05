@@ -219,7 +219,7 @@ internal sealed class WasapiInputSession : IAudioInputSession
                     if (suppressMetronome)
                         sample = _metronomeNotch.Filter(sample);
                     basicPitch?.Add(sample, packet.FirstSampleTime + frame / (double)_sampleRate);
-                    if (_analyzer.AddSample(sample, settings, target?.Chord, target?.RingingNote, target?.BendMidi) is { } reading)
+                    if (_analyzer.AddSample(sample, settings, target?.Chord, target?.RingingNote, target?.BendMidi, target?.Harmonic) is { } reading)
                         Publish(reading, packet, frame);
                 }
 

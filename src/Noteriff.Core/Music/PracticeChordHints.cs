@@ -5,8 +5,7 @@ public sealed class PracticeChordHints
     private const int LookAheadMeasures = 3;
     private readonly TablatureTrack _track;
     private readonly SortedList<int, ChordShape> _shapes = [];
-    private readonly SortedList<int, ChordShape> _positions = [];
-    private readonly Dictionary<double, ChordShape> _byBeat = [];
+    private readonly SortedList<double, ChordShape> _positions = [];
     private readonly Dictionary<double, int> _singleFingers = [];
     private readonly PlaybackAttack[] _attacks;
 
@@ -25,37 +24,38 @@ public sealed class PracticeChordHints
             if (ChordShape.ForPractice(track, index) is { } shape)
             {
                 _shapes.Add(index, shape);
-                _positions.Add(index, shape);
-                _byBeat.Add(note.Beat, shape);
+                _positions.Add(note.Beat, shape);
             }
         }
 
-        foreach (var measure in track.Notes.Select((note, index) => (Note: note, Index: index))
-                     .GroupBy(item => track.MeasureAt(item.Note.Beat)))
+        foreach (var measure in track.Notes.Where(note => note.IsPracticeAttack)
+                     .GroupBy(note => track.MeasureAt(note.Beat)))
         {
-            var notes = measure.Where(item => item.Note.IsPracticeAttack).ToArray();
-            var phrase = notes.Select(item => item.Note).ToArray();
-            if (phrase.Length < 2 || phrase.Any(note => note.IsDead || note.IsHarmonic || note.NaturalHarmonicMidi.HasValue ||
-                    note.Bend is not null || note.Legato is not null || note.SlideIn != SlideDirection.None ||
-                    note.SlideOut != SlideDirection.None || note.UnsupportedTechnique is not null) ||
-                phrase.Select(note => note.Beat).Distinct().Count() != phrase.Length)
+            var attacks = measure.GroupBy(note => note.Beat).Select(group => group.ToArray()).ToArray();
+            if (AddArpeggioPosition(attacks))
                 continue;
-            if (ArpeggioPosition(phrase) is not { } position)
+
+            var start = 0;
+            var foundPosition = false;
+            for (var index = 1; index < attacks.Length; index++)
             {
-                SuggestMelodyFingers(phrase);
-                continue;
+                // A new bass note after the upper strings can start another chord in the same measure.
+                if (attacks[index] is not [{ StringNumber: >= 4 }] ||
+                    !attacks[index - 1].All(note => note.StringNumber <= 3))
+                    continue;
+                foundPosition |= AddArpeggioPosition(attacks[start..index]);
+                start = index;
             }
-            foreach (var (note, index) in notes)
-            {
-                _positions.Add(index, position);
-                _byBeat.Add(note.Beat, position);
-            }
+            if (start > 0)
+                foundPosition |= AddArpeggioPosition(attacks[start..]);
+            if (!foundPosition && attacks.All(attack => attack.Length == 1) && measure.All(CanSuggestFingers))
+                SuggestMelodyFingers(measure.ToArray());
         }
 
         _attacks = track.Notes.Where(note => note.IsPracticeAttack)
             .GroupBy(note => note.Beat)
             .Select(group => new PlaybackAttack(group.Key, group.Key + group.Max(note => note.Duration),
-                _byBeat.GetValueOrDefault(group.Key)))
+                _positions.GetValueOrDefault(group.Key)))
             .ToArray();
     }
 
@@ -65,7 +65,7 @@ public sealed class PracticeChordHints
             return null;
         if (note.LeftHandFinger is { } finger)
             return finger;
-        if (_byBeat.TryGetValue(note.Beat, out var position))
+        if (_positions.TryGetValue(note.Beat, out var position))
         {
             var course = position.Strings[TablatureTrack.StringCount - note.StringNumber];
             if (course.Fret == note.Fret)
@@ -89,55 +89,68 @@ public sealed class PracticeChordHints
             _singleFingers.Add(note.Beat, note.Fret - anchor + 1);
     }
 
-    private ChordShape? ArpeggioPosition(TabNote[] notes)
+    private static bool CanSuggestFingers(TabNote note) =>
+        !note.IsDead && !note.IsHarmonic && !note.NaturalHarmonicMidi.HasValue &&
+        note.Bend is null && note.Legato is null && note.SlideIn == SlideDirection.None &&
+        note.SlideOut == SlideDirection.None && note.UnsupportedTechnique is null;
+
+    private bool AddArpeggioPosition(TabNote[][] attacks)
     {
-        if (notes.Length < 3)
-            return null;
+        if (attacks.Length < 2 || !attacks.Any(attack => attack.Length == 1))
+            return false;
+        var notes = attacks.SelectMany(attack => attack).ToArray();
+        if (!notes.All(CanSuggestFingers))
+            return false;
+
         var strings = new ChordString[TablatureTrack.StringCount];
         foreach (var group in notes.GroupBy(note => note.StringNumber))
         {
             var frets = group.Select(note => note.Fret).Distinct().ToArray();
             var fingers = group.Select(note => note.LeftHandFinger).OfType<int>().Distinct().ToArray();
             if (frets.Length != 1 || fingers.Length > 1)
-                return null;
+                return false;
             strings[TablatureTrack.StringCount - group.Key] = new ChordString(frets[0], fingers.Length == 1 ? fingers[0] : null);
         }
 
-        var pitches = notes.Select(_track.MidiPitch).Distinct().ToArray();
-        if (strings.Count(course => course.Fret.HasValue) < 3 || pitches.Select(pitch => pitch % 12).Distinct().Count() < 3)
-            return null;
+        var pitches = notes.Select(_track.MidiPitch).ToArray();
+        var pitchCount = pitches.Select(pitch => pitch % 12).Distinct().Count();
+        // A two-pitch riff needs overlapping strings before we infer a power chord.
+        if (pitchCount == 2 && !notes.Any(note => note.Beat < attacks[^1][0].Beat &&
+                note.Beat + note.Duration > attacks[^1][0].Beat))
+            return false;
         var name = ChordDictionary.Identify(pitches);
-        if (name is null)
-            return null;
+        if (name is null || !ChordDictionary.IsBasicName(name))
+            return false;
 
-        ChordShape.FillMissingFingers(strings, ChordShape.SuggestFingers(strings, name));
-        var fretted = strings.Where(course => course.Fret is > 0).Select(course => course.Fret!.Value).ToArray();
-        if (fretted.Length > 0 && fretted.Distinct().Count() == fretted.Length && fretted.Max() - fretted.Min() <= 3)
-            ChordShape.FillMissingFingers(strings, new string(strings.Select(course => course.Fret is > 0
-                ? (char)('1' + course.Fret.Value - fretted.Min()) : '0').ToArray()));
-
-        return new ChordShape(name, strings, isArpeggio: true);
+        ChordShape.FillPracticeFingers(strings, name);
+        if (strings.Any(course => course.Fret is > 0 && course.Finger is null))
+            return false;
+        var position = new ChordShape(name, strings, isArpeggio: true);
+        foreach (var attack in attacks)
+            _positions[attack[0].Beat] = position;
+        return true;
     }
 
     public (ChordShape? Current, ChordShape? Next) At(int noteIndex)
     {
+        var beat = _track.Notes[noteIndex].Beat;
         var first = 0;
         var end = _positions.Count;
         while (first < end)
         {
             var middle = (first + end) / 2;
-            if (_positions.Keys[middle] < noteIndex)
+            if (_positions.Keys[middle] < beat)
                 first = middle + 1;
             else
                 end = middle;
         }
 
         ChordShape? current = null;
-        if (first < _positions.Count && _positions.Keys[first] == noteIndex)
+        if (first < _positions.Count && _positions.Keys[first] == beat)
             current = _positions.Values[first++];
 
-        var previewUntil = _track.Notes[noteIndex].Beat + 2;
-        for (var index = first; index < _positions.Count && _track.Notes[_positions.Keys[index]].Beat <= previewUntil; index++)
+        var previewUntil = beat + 2;
+        for (var index = first; index < _positions.Count && _positions.Keys[index] <= previewUntil; index++)
         {
             var next = _positions.Values[index];
             if (current is null || !current.Strings.SequenceEqual(next.Strings))

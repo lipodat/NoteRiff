@@ -366,7 +366,10 @@ internal static class GuitarProImporter
                     throw new InvalidDataException(T("Доріжка містить ноти поза межами табулатури."));
 
                 var harmonicMidi = NaturalHarmonicMidi(note);
-                var unsupportedHarmonic = note.HarmonicType != HarmonicType.None && harmonicMidi is null;
+                var writtenHarmonic = ReadWrittenHarmonicMidi(note);
+                var isSingleHarmonic = beat.Notes.Count == 1 && (note.HarmonicType == HarmonicType.Pinch ||
+                    writtenHarmonic.HasValue && note.HarmonicType is HarmonicType.Artificial or HarmonicType.Tap);
+                var unsupportedHarmonic = note.HarmonicType != HarmonicType.None && harmonicMidi is null && !isSingleHarmonic;
                 var bend = ReadBend(note.BendPoints);
                 var bendSkipReason = BendSkipReason(note, bend);
                 yield return new TabNote(start, TablatureTrack.StringCount + 1 - (int)note.String, (int)note.Fret, duration)
@@ -386,6 +389,14 @@ internal static class GuitarProImporter
                         _ => null
                     },
                     NaturalHarmonicMidi = harmonicMidi,
+                    HarmonicArticulation = note.HarmonicType switch
+                    {
+                        HarmonicType.Natural => HarmonicArticulation.Natural,
+                        HarmonicType.Artificial or HarmonicType.Tap => HarmonicArticulation.Artificial,
+                        HarmonicType.Pinch => HarmonicArticulation.Pinch,
+                        _ => null
+                    },
+                    WrittenHarmonicMidi = writtenHarmonic,
                     IsHarmonic = note.HarmonicType != HarmonicType.None,
                     IsUnsupportedHarmonic = unsupportedHarmonic && bendSkipReason is null && note.Beat.WhammyBarType == WhammyType.None,
                     IsUnsupportedBend = bendSkipReason is not null && note.Beat.WhammyBarType == WhammyType.None,
@@ -478,6 +489,15 @@ internal static class GuitarProImporter
         if (note.HarmonicType != HarmonicType.Natural)
             return null;
 
+        var pitch = (int)note.CalculateRealValue(false, true);
+        return PitchAnalyzer.SupportsMidiPitch(pitch) ? pitch : null;
+    }
+
+    private static int? ReadWrittenHarmonicMidi(Note note)
+    {
+        if (note.HarmonicType is not (HarmonicType.Artificial or HarmonicType.Tap or HarmonicType.Pinch) ||
+            note.HarmonicPitch <= 0)
+            return null;
         var pitch = (int)note.CalculateRealValue(false, true);
         return PitchAnalyzer.SupportsMidiPitch(pitch) ? pitch : null;
     }

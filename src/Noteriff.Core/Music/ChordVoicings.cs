@@ -87,7 +87,7 @@ internal static class ChordVoicings
         }
     }
 
-    private static bool TryFingers(int[] frets, out ChordString[] strings)
+    internal static bool TryFingers(int[] frets, out ChordString[] strings)
     {
         strings = frets.Select(fret => new ChordString(fret < 0 ? null : fret, null)).ToArray();
         var finger = 0;

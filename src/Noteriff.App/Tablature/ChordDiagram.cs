@@ -15,20 +15,40 @@ public sealed class ChordDiagram : Control
     private static readonly Pen Nut = new(Brush.Parse("#B7C5D6"), 2);
     private static readonly IBrush Text = Brush.Parse("#B9C8D9");
     private static readonly IBrush FingerFill = Brush.Parse("#73E6BA");
+    private static readonly IBrush UnclearVoice = Brush.Parse("#FFBD55");
+    private static readonly Pen UpcomingFinger = new(Brush.Parse("#E5EDF6"), 1.2);
     public static IBrush IndexBrush { get; } = Brush.Parse("#FFBD55");
     public static IBrush MiddleBrush { get; } = Brush.Parse("#D99BFF");
     public static IBrush RingBrush { get; } = Brush.Parse("#6AC7FF");
     public static IBrush LittleBrush { get; } = Brush.Parse("#FF8B74");
     private ChordShape? _shape;
+    private int _movingFingers;
+    private int _clearVoices;
+    private int _unclearVoices;
 
     public bool IsCompact { get; set; } = true;
 
-    internal void ShowShape(ChordShape? shape)
+    internal void ShowShape(ChordShape? shape, ChordShape? previous = null)
     {
         _shape = shape;
+        _movingFingers = 0;
+        _clearVoices = _unclearVoices = 0;
+        if (shape is not null && previous is not null)
+            for (var index = 0; index < shape.Strings.Count; index++)
+                if (shape.Strings[index] is { Fret: > 0, Finger: not null } course && course != previous.Strings[index])
+                    _movingFingers |= 1 << index;
         AutomationProperties.SetName(this, shape is null ? null : string.Join(", ", shape.Strings.Select((course, index) =>
             $"{TablatureTrack.StringCount - index}: {course.Fret?.ToString(CultureInfo.InvariantCulture) ?? "×"}" +
             (course.Fret is > 0 && course.Finger is { } finger ? $" · {FingerName(finger)}" : ""))));
+        InvalidateVisual();
+    }
+
+    internal void ShowVoiceEvidence(int clear, int unclear)
+    {
+        if (clear == _clearVoices && unclear == _unclearVoices)
+            return;
+        _clearVoices = clear;
+        _unclearVoices = unclear;
         InvalidateVisual();
     }
 
@@ -102,6 +122,10 @@ public sealed class ChordDiagram : Control
                 }
             }
             DrawText(context, stringNumber.ToString(CultureInfo.InvariantCulture), 7, y, Text, 9, stringLabelSpace);
+            if ((_clearVoices & (1 << index)) != 0)
+                DrawText(context, "✓", width - 5, y, FingerFill, 10, stringLabelSpace);
+            else if ((_unclearVoices & (1 << index)) != 0)
+                DrawText(context, "?", width - 5, y, UnclearVoice, 10, stringLabelSpace);
         }
 
         if (!IsCompact)
@@ -126,7 +150,8 @@ public sealed class ChordDiagram : Control
         foreach (var (course, index) in fretted)
         {
             var center = new Point(FretX(course.Fret!.Value), StringY(index));
-            context.DrawEllipse(FingerBrush(course.Finger), null, center, radius, radius);
+            context.DrawEllipse(FingerBrush(course.Finger), (_movingFingers & (1 << index)) == 0 ? null : UpcomingFinger,
+                center, radius, radius);
         }
     }
 

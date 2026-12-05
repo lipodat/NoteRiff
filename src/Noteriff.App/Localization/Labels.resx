@@ -35,6 +35,26 @@
   <data name="PracticeSections" xml:space="preserve"><value>Секції</value></data>
   <data name="PreviousPracticeResult" xml:space="preserve"><value>Цілі зіграно: {0}/{1} у попередній спробі, {2}/{1} зараз</value></data>
   <data name="PracticeLastHeard" xml:space="preserve"><value>Чую {0}</value></data>
+  <data name="PracticeChordVoicesHeard" xml:space="preserve"><value>Чіткі голоси: {0}/{1}</value></data>
+  <data name="PracticeChordVoicesUnclear" xml:space="preserve"><value>Нечіткі голоси: {0}</value></data>
+  <data name="PracticeUnexpectedOpenPitches" xml:space="preserve"><value>Можливі зайві відкриті ноти: {0}</value></data>
+  <data name="PracticeBendPeak" xml:space="preserve"><value>Пік бенду: {0:+0;-0;0} ¢</value></data>
+  <data name="BendAccepted" xml:space="preserve"><value>Бенд зараховано</value></data>
+  <data name="BendAttack" xml:space="preserve"><value>Зіграйте зі свіжою атакою</value></data>
+  <data name="BendOpening" xml:space="preserve"><value>Не збіглася початкова висота</value></data>
+  <data name="BendTooLow" xml:space="preserve"><value>Підтягніть вище</value></data>
+  <data name="BendTooHigh" xml:space="preserve"><value>Підтягніть трохи менше</value></data>
+  <data name="BendHold" xml:space="preserve"><value>Тримайте цільову висоту довше</value></data>
+  <data name="BendRelease" xml:space="preserve"><value>Не підтверджено відпускання</value></data>
+  <data name="BendCompanion" xml:space="preserve"><value>Інші ноти акорду нечіткі</value></data>
+  <data name="BendUnclear" xml:space="preserve"><value>Висота бенду нечітка</value></data>
+  <data name="BendCheckpointError" xml:space="preserve"><value>Найближче {0:+0;-0;0}¢ · ±{1:0.#}¢</value></data>
+  <data name="BendFeedbackString" xml:space="preserve"><value>Струна {0} · {1}</value></data>
+  <data name="PracticeHarmonicFeedback" xml:space="preserve"><value>Висота {0} збігається · {1}</value></data>
+  <data name="PracticeHarmonicPitchMismatch" xml:space="preserve"><value>Висота {0} поза ціллю · {1}</value></data>
+  <data name="HarmonicSpectrumFits" xml:space="preserve"><value>спектр узгоджується</value></data>
+  <data name="HarmonicTechniqueEvidence" xml:space="preserve"><value>атака схожа на флажолет</value></data>
+  <data name="HarmonicSpectrumUnclear" xml:space="preserve"><value>прийом нечіткий</value></data>
   <data name="SamePitchDifferentString" xml:space="preserve"><value>та сама нота на іншій струні</value></data>
   <data name="SilentPractice" xml:space="preserve"><value>Без кліку</value></data>
   <data name="AudibleCountIn" xml:space="preserve"><value>Лише відлік</value></data>
