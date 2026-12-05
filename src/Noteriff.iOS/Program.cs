@@ -54,7 +54,11 @@ public sealed partial class SceneDelegate : UIResponder, IUIWindowSceneDelegate
         if (scene is not UIWindowScene windowScene || session.Role != UIWindowSceneSessionRole.Application)
             return;
 
-        var view = new AvaloniaView { Content = NoteriffApplication.CreateIosView() };
+        var content = NoteriffApplication.CreateIosView();
+        if (Environment.GetEnvironmentVariable("NOTERIFF_IOS_SMOKE_TEST") == "1")
+            content.Loaded += (_, _) => Console.WriteLine("NoteRiff main view loaded");
+
+        var view = new AvaloniaView { Content = content };
         var controller = new DefaultAvaloniaViewController { View = view };
         view.InitWithController(controller);
         Window = new UIWindow(windowScene) { RootViewController = controller };

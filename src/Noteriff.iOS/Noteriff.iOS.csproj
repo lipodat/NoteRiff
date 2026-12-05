@@ -9,6 +9,8 @@
         <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
         <TrimMode>copy</TrimMode>
+        <!-- Avalonia XAML needs the Mono interpreter on device. Keep audio analysis AOT-compiled. -->
+        <MtouchInterpreter>all,-Noteriff.Core</MtouchInterpreter>
         <!-- UIKit constructs the delegates from the native registration table. -->
         <Registrar>static</Registrar>
         <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
