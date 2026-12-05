@@ -18,8 +18,8 @@
             <key>UIWindowSceneSessionRoleApplication</key>
             <array>
                 <dict>
-                    <key>UISceneDelegateClassName</key>
-                    <string>NoteriffSceneDelegate</string>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default Configuration</string>
                 </dict>
             </array>
         </dict>

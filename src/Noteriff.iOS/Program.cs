@@ -28,6 +28,14 @@ public sealed partial class AppDelegate : UIApplicationDelegate, IAvaloniaAppDel
         return true;
     }
 
+    public override UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session, UISceneConnectionOptions options)
+    {
+        var configuration = session.Configuration;
+        if (session.Role == UIWindowSceneSessionRole.Application)
+            configuration.DelegateType = typeof(SceneDelegate);
+        return configuration;
+    }
+
     internal void OnEnteringForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
     internal void OnEnteredBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
 }
