@@ -5,8 +5,8 @@
         <OutputType>Exe</OutputType>
         <ApplicationTitle>Noteriff</ApplicationTitle>
         <ApplicationId>com.noteriff.app</ApplicationId>
-        <ApplicationDisplayVersion>0.1.5</ApplicationDisplayVersion>
-        <ApplicationVersion>6</ApplicationVersion>
+        <ApplicationDisplayVersion>0.1.6</ApplicationDisplayVersion>
+        <ApplicationVersion>7</ApplicationVersion>
         <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
         <AndroidPackageFormats>apk</AndroidPackageFormats>
         <TrimMode>copy</TrimMode>
