@@ -16,6 +16,29 @@ public sealed class TablatureLayoutTests
     }
 
     [Fact]
+    public void AShortNoteKeepsEnoughWidthForItsFretLabel()
+    {
+        var layout = new TablatureLayout([new(0, 6, 12, .03125), new(.03125, 6, 7, .125)]);
+
+        var body = layout.NoteBody(0, 100, 3.125, 62, 24, minimumWidth: 20);
+        Assert.Equal(20, body.Width);
+        Assert.InRange(body.Left, 100, 101);
+    }
+
+    [Theory]
+    [InlineData(90, 28)]
+    [InlineData(212, 62)]
+    [InlineData(380, 94)]
+    public void TheSixthStringHasRoomForVibratoBelowTheNote(double height, double top)
+    {
+        var layout = new TablatureLayout([new(0, 6, 7, 1)]);
+        var (firstStringY, gap) = TablatureLayout.StringSpacing(height, top);
+        var body = layout.NoteBody(0, 100, 50, firstStringY, gap);
+
+        Assert.True(body.Bottom + 8 < height);
+    }
+
+    [Fact]
     public void AGraceNoteSlideConnectsToTheMatchingFretOnItsOwnString()
     {
         var layout = new TablatureLayout(

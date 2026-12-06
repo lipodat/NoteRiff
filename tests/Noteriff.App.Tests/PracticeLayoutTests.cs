@@ -6,6 +6,8 @@ using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using MeltySynth;
+using Noteriff.App.Audio;
 using Noteriff.App.Exercises;
 using Noteriff.App.Import;
 using Noteriff.App.Library;
@@ -369,6 +371,49 @@ public sealed class PracticeLayoutTests
             Assert.Equal("115 BPM", speedValue.Text);
             window.View.OpenSong(new LibrarySelection(new GuitarProImportResult("Another song", "", ".gp", [tracks[0]], [], [])), null);
             Assert.Equal("137 BPM", speedValue.Text);
+
+            window.Width = 716;
+            window.Height = 390;
+            Dispatcher.UIThread.RunJobs();
+            var regularTab = AssertFits(tab, window, minimumHeight: 200);
+            window.View.UpdateMobilePracticeFooter(window.ClientSize);
+            Dispatcher.UIThread.RunJobs();
+            var compactTab = AssertFits(tab, window, minimumHeight: regularTab.Height + 16);
+            Assert.Equal(regularTab.Top, compactTab.Top);
+            AssertFits(measureSlider, window, minimumHeight: 44);
+            var recognition = window.View.FindControl<Grid>("RecognitionFooter")!;
+            var recognitionBounds = AssertFits(recognition, window, minimumHeight: 36);
+            Assert.Equal(2, window.ClientSize.Height - recognitionBounds.Bottom);
+
+            var home = window.View.FindControl<Button>("HomeButton")!;
+            var previousOutput = Noteriff.App.App.ReferenceNoteOutput;
+            try
+            {
+                foreach (var range in new[] { false, true })
+                {
+                    var output = new ControlledReferenceOutput();
+                    Noteriff.App.App.ReferenceNoteOutput = output;
+                    window.View.LoadTrack(new PracticeCursor(ExerciseCatalog.DemoSong.CreateTrack()));
+                    loop.IsChecked = true;
+                    (range ? previewRange : preview).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Assert.True(output.Token.CanBeCanceled);
+                    Assert.True(home.IsEnabled);
+                    Assert.False(settingsButton.IsEnabled);
+
+                    home.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Assert.True(output.Token.IsCancellationRequested);
+                    Assert.False(library.IsVisible);
+
+                    output.Stopped.SetResult();
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.True(library.IsVisible);
+                    Assert.False(tab.IsEffectivelyVisible);
+                }
+            }
+            finally
+            {
+                Noteriff.App.App.ReferenceNoteOutput = previousOutput;
+            }
         }
         finally
         {
@@ -427,6 +472,21 @@ public sealed class PracticeLayoutTests
                 dialog.Close();
                 Dispatcher.UIThread.RunJobs();
             }
+        }
+    }
+
+    private sealed class ControlledReferenceOutput : IReferenceNoteOutput
+    {
+        public CancellationToken Token { get; private set; }
+        public TaskCompletionSource Stopped { get; } = new();
+        public double Position => 0;
+
+        public async Task PlayAsync(Func<int, SoundFont, NotePreview> createPreview, CancellationToken cancellation,
+            Action<double> reportPosition)
+        {
+            Token = cancellation;
+            await Stopped.Task;
+            cancellation.ThrowIfCancellationRequested();
         }
     }
 

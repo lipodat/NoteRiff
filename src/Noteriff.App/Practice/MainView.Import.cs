@@ -26,6 +26,12 @@ public sealed partial class MainView
             DesktopWindow?.Close();
         else
         {
+            if (_notePreview is { } preview)
+            {
+                HomeButton.IsEnabled = false;
+                preview.Cancel();
+                await _previewPlayback;
+            }
             if (_practiceSession is not null)
                 await StopPracticeAsync(T("Практику завершено."), showSummary: false);
             ShowLibrary();

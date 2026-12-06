@@ -84,7 +84,19 @@ internal sealed class TablatureLayout
             Math.Abs(origin.Beat + origin.Duration - note.Beat) <= 1e-9;
     }
 
-    public Rect NoteBody(int index, double x, double durationWidth, double linesTop, double stringGap)
+    internal static (double FirstStringY, double Gap) StringSpacing(double height, double firstStringY)
+    {
+        // Leave room for the bottom half of the note capsule and its articulation.
+        const double articulationSpace = 9;
+        const double maxNoteHalfHeight = 16;
+        var intervals = TablatureTrack.StringCount - 1;
+        var span = height - firstStringY - articulationSpace;
+        var gap = Math.Clamp(Math.Max(span / (intervals + .5), (span - maxNoteHalfHeight) / intervals), 1, 52);
+        var unused = span - intervals * gap - Math.Min(gap / 2, maxNoteHalfHeight);
+        return (firstStringY + Math.Max(0, unused) / 2, gap);
+    }
+
+    public Rect NoteBody(int index, double x, double durationWidth, double linesTop, double stringGap, double minimumWidth = 0)
     {
         var (lane, count) = _lanes[index];
         var rowHeight = Math.Min(32, Math.Max(stringGap * 0.78, Math.Min(18, stringGap)));
@@ -92,7 +104,7 @@ internal sealed class TablatureLayout
         var y = linesTop + (Notes[index].StringNumber - 1) * stringGap - rowHeight / 2 + lane * laneHeight;
         // Small end caps separate adjacent attacks while rests stay on the same beat scale.
         var gap = Math.Min(3, durationWidth * 0.12);
-        return new Rect(x + gap / 2, y + 1, durationWidth - gap, Math.Max(0, laneHeight - 2));
+        return new Rect(x + gap / 2, y + 1, Math.Max(durationWidth - gap, minimumWidth), Math.Max(0, laneHeight - 2));
     }
 
     internal static IReadOnlyList<TabNote> MergeTiedNotes(IReadOnlyList<TabNote> notes, out Dictionary<int, int> bySourceId)

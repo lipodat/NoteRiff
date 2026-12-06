@@ -296,7 +296,7 @@
                 </Grid>
 
                 <Grid Grid.Row="1" x:Name="RecognitionFooter" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="4,0">
-                    <Grid RowDefinitions="22,22">
+                    <Grid x:Name="RecognitionLines" RowDefinitions="22,22">
                         <Grid x:Name="NoteStatusRow" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock x:Name="CurrentNote" Foreground="#73E6BA" FontWeight="SemiBold"
                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

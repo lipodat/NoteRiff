@@ -15,6 +15,8 @@ public sealed class TablatureView : Control
     internal const double LabelWidth = 64;
     private const double BaseScrollScale = 200;
     private const double DragThreshold = 4;
+    private const float MinimumFretFontSize = 11;
+    private const double FretLabelPadding = 6;
     private static readonly IBrush CanvasBrush = Brush.Parse("#10151B");
     private static readonly IBrush HeaderBrush = Brush.Parse("#151C24");
     private static readonly IBrush AlternateMeasure = Brush.Parse("#131A22");
@@ -311,12 +313,8 @@ public sealed class TablatureView : Control
         var shortStaff = height < 120;
         var rulerHeight = shortStaff ? 18 : compact ? 24 : 36;
         var techniqueRowHeight = compact ? 11 : 15;
-        var stringCount = TablatureTrack.StringCount;
-        var firstStringY = shortStaff ? 28 : compact ? 62.0 : 94.0;
         var desktopStaff = OperatingSystem.IsWindows() && !compact;
-        var stringSpan = height - firstStringY - (desktopStaff ? 24 : shortStaff ? 8 : 14);
-        var stringGap = Math.Clamp(stringSpan / (stringCount - 1), 1, 52);
-        firstStringY += Math.Max(0, stringSpan - stringGap * (stringCount - 1)) / 2;
+        var (firstStringY, stringGap) = TablatureLayout.StringSpacing(height, shortStaff ? 28 : compact ? 62 : 94);
         var hasPalmMute = layout.PalmMuteSpans.Count > 0;
         var hasLetRing = layout.LetRingSpans.Count > 0;
         var techniqueY = rulerHeight + 8.0;
@@ -324,12 +322,13 @@ public sealed class TablatureView : Control
             techniqueY = Math.Max(techniqueY, firstStringY - 24 - (_showNoteNames ? 12 : 0)
                 - (hasPalmMute && hasLetRing ? techniqueRowHeight : 0));
         double BeatX(double beat) => playheadX + (track.Tempo.SecondsAt(beat) - seconds) * pixelsPerSecond;
-        Rect NoteBodyAt(int index, double x)
+        Rect NoteBodyAt(int index, double x, string label)
         {
             var durationWidth = BeatX(layout.DisplayEnd(index)) - x;
             // Give short notes room for the label wherever the string has space.
             var labelRoom = Math.Min(25, BeatX(layout.NextBeatOnString(index)) - x);
-            return layout.NoteBody(index, x, Math.Max(durationWidth, labelRoom), firstStringY, stringGap);
+            var minimumWidth = GetFretText(label, MinimumFretFontSize).Face.Width + FretLabelPadding;
+            return layout.NoteBody(index, x, Math.Max(durationWidth, labelRoom), firstStringY, stringGap, minimumWidth);
         }
 
         context.FillRectangle(CanvasBrush, new Rect(Bounds.Size));
@@ -391,6 +390,15 @@ public sealed class TablatureView : Control
                 DrawNoteNames(context, track, BeatX, firstBeat, width, firstStringY - (compact ? 12 : 16), activeBeat);
 
             var slides = new List<(Point Start, Point End, bool Legato, bool Muted)>();
+            var foregroundNotes = new List<(int Index, string Label, Rect Body, Rect? Target)>();
+            void DrawNoteAt(int index, string label, Rect body, Rect? target, bool active)
+            {
+                var note = layout.Notes[index];
+                DrawNote(context, note, label, body, stringGap, active,
+                    past: note.Beat < activeBeat || note.IsTieContinuation,
+                    legatoJoinsOrigin: layout.JoinsLegatoOrigin(index), scale, localOrigin, target, slides);
+            }
+
             for (var index = 0; index < layout.Notes.Count; index++)
             {
                 var note = layout.Notes[index];
@@ -406,14 +414,22 @@ public sealed class TablatureView : Control
                 var active = note.Beat == activeBeat && note.IsPracticeAttack;
                 if (active)
                     activeStrings |= 1 << (note.StringNumber - 1);
-                var body = NoteBodyAt(index, x);
+                var label = FretLabel(note);
+                var body = NoteBodyAt(index, x, label);
                 var targetBody = slideTargetIndex is int targetIndex
-                    ? NoteBodyAt(targetIndex, BeatX(layout.Notes[targetIndex].Beat)) : (Rect?)null;
-                if (body.Right > LabelWidth || targetBody?.Right > LabelWidth)
-                    DrawNote(context, note, body,
-                        stringGap, active, past: note.Beat < activeBeat || note.IsTieContinuation,
-                        legatoJoinsOrigin: layout.JoinsLegatoOrigin(index), scale, localOrigin, targetBody, slides);
+                    ? NoteBodyAt(targetIndex, BeatX(layout.Notes[targetIndex].Beat), FretLabel(layout.Notes[targetIndex]))
+                    : (Rect?)null;
+                if (body.Right <= LabelWidth && !(targetBody?.Right > LabelWidth))
+                    continue;
+
+                // Keep the active fret legible when extremely close attacks share screen space.
+                if (active && body.Right > BeatX(layout.NextBeatOnString(index)))
+                    foregroundNotes.Add((index, label, body, targetBody));
+                else
+                    DrawNoteAt(index, label, body, targetBody, active);
             }
+            foreach (var (index, label, body, target) in foregroundNotes)
+                DrawNoteAt(index, label, body, target, active: true);
 
             foreach (var (start, end, legato, muted) in slides)
             {
@@ -502,18 +518,19 @@ public sealed class TablatureView : Control
         }
     }
 
-    private void DrawNote(DrawingContext context, TabNote note, Rect body, double stringGap, bool active, bool past,
+    private static string FretLabel(TabNote note)
+    {
+        var label = note.IsDead ? "×" : note.Fret.ToString(CultureInfo.InvariantCulture);
+        return note.NaturalHarmonicMidi is not null || note.IsUnsupportedHarmonic ? $"‹{label}›" : label;
+    }
+
+    private void DrawNote(DrawingContext context, TabNote note, string label, Rect body, double stringGap, bool active, bool past,
         bool legatoJoinsOrigin, double scale, Point localOrigin, Rect? slideTargetBody,
         List<(Point Start, Point End, bool Legato, bool Muted)> slides)
     {
         if (body.Height <= 0)
             return;
 
-        var label = note.IsDead ? "×" : note.Fret.ToString(CultureInfo.InvariantCulture);
-        if (note.NaturalHarmonicMidi is not null || note.IsUnsupportedHarmonic)
-            label = $"‹{label}›";
-        if (note.Articulation.HasFlag(NoteArticulation.Ghost) && body.Width >= 6 * (label.Length + 2))
-            label = $"({label})";
         var hasResult = _results.TryGetValue(note.Beat, out var accepted) && note.IsPracticeAttack && !note.IsUnsupportedHarmonic;
         var finger = hasResult ? null : _fingering?.FingerAt(note);
         var fill = hasResult ? (accepted ? AcceptedBrush : SkippedBrush)
@@ -529,24 +546,38 @@ public sealed class TablatureView : Control
         }
 
         var muted = past && !active && !hasResult;
-        var showResultMark = hasResult && body.Width >= 42 && body.Height >= 10;
+        var minimumTextWidth = GetFretText(label, MinimumFretFontSize).Face.Width;
+        var showResultMark = hasResult && body.Height >= 10 &&
+            body.Width >= Math.Max(42, minimumTextWidth + FretLabelPadding + 18);
         if (showResultMark)
             DrawText(context, accepted ? "✓" : "×", body.Right - 9, body.Center.Y,
                 TextBrush, 11, FretTypeface);
         // Keep the number near the onset on long notes, and fit it inside short notes.
         var labelWidth = showResultMark ? body.Width - 18 : body.Width;
-        var size = (float)Math.Floor(Math.Min(19, Math.Min(body.Height * 0.79, (labelWidth - 2) / (label.Length * 0.57))));
-        var labelInset = Math.Max(16, label.Length * size * 0.33 + 4);
+        if (note.Articulation.HasFlag(NoteArticulation.Ghost))
+        {
+            var ghostLabel = $"({label})";
+            var ghostWidth = GetFretText(ghostLabel, MinimumFretFontSize).Face.Width;
+            if (labelWidth >= ghostWidth + FretLabelPadding)
+            {
+                label = ghostLabel;
+                minimumTextWidth = ghostWidth;
+            }
+        }
+        var size = (float)Math.Floor(Math.Min(19, Math.Min(body.Height * 0.79,
+            (labelWidth - FretLabelPadding / 2) * MinimumFretFontSize / minimumTextWidth)));
+        var text = size >= 7 ? GetFretText(label, size, muted, finger is not null) : default;
+        var labelHalfWidth = size >= 7 ? text.Face.Width / 2 : 0;
+        var labelInset = Math.Max(16, labelHalfWidth + 3);
         var labelX = body.Left + Math.Min(labelWidth / 2, labelInset);
         if (size >= 7)
         {
             using var clip = context.PushClip(body);
-            DrawFretLabel(context, label, labelX, body.Center.Y,
-                size, muted, finger is not null, scale, localOrigin);
+            DrawFretLabel(context, text, labelX, body.Center.Y, finger is not null, scale, localOrigin);
         }
 
         if (note.Bend is { } bend)
-            DrawBend(context, bend, note.BendContour, body, labelX + label.Length * size * 0.33 + 2,
+            DrawBend(context, bend, note.BendContour, body, labelX + labelHalfWidth + 2,
                 showResultMark ? body.Right - 18 : body.Right - 4, muted);
         if (note.Legato is { } legato && body.Width >= 10 && body.Height >= 9)
             DrawLegato(context, legato, body, stringGap, legatoJoinsOrigin, muted);
@@ -564,8 +595,7 @@ public sealed class TablatureView : Control
         DrawArticulation(context, note, body, radius, muted, hasSlideTarget: slideTargetBody.HasValue);
     }
 
-    private void DrawFretLabel(DrawingContext context, string label, double x, double y, float size, bool muted,
-        bool darkInk, double scale, Point localOrigin)
+    private (FormattedText Face, FormattedText Outline) GetFretText(string label, float size, bool muted = false, bool darkInk = false)
     {
         var key = (label, size, muted, darkInk);
         if (!_fretLabels.TryGetValue(key, out var text))
@@ -576,7 +606,12 @@ public sealed class TablatureView : Control
                 FretTypeface, size, FretOutline);
             _fretLabels[key] = text = (face, outline);
         }
+        return text;
+    }
 
+    private static void DrawFretLabel(DrawingContext context, (FormattedText Face, FormattedText Outline) text,
+        double x, double y, bool darkInk, double scale, Point localOrigin)
+    {
         var left = TablatureMotion.SnapPixel(x - text.Face.Width / 2 + localOrigin.X, scale) - localOrigin.X;
         var top = TablatureMotion.SnapPixel(y - text.Face.Height / 2 + localOrigin.Y, scale) - localOrigin.Y;
         var pixel = 1 / scale;

@@ -10,6 +10,7 @@ namespace Noteriff.App.Practice;
 public sealed partial class MainView
 {
     private CancellationTokenSource? _notePreview;
+    private Task _previewPlayback = Task.CompletedTask;
     private bool _previewingRange;
     private static bool CanPlayReference => OperatingSystem.IsWindows() || App.ReferenceNoteOutput is not null;
 
@@ -36,13 +37,18 @@ public sealed partial class MainView
     private async void PreviewClicked(object? sender, RoutedEventArgs args) => await PreviewAsync(range: false);
     private async void PreviewRangeClicked(object? sender, RoutedEventArgs args) => await PreviewAsync(range: true);
 
-    private async Task PreviewAsync(bool range)
+    private Task PreviewAsync(bool range)
     {
         if (_notePreview is { } current)
         {
             current.Cancel();
-            return;
+            return _previewPlayback;
         }
+        return _previewPlayback = PlayPreviewAsync(range);
+    }
+
+    private async Task PlayPreviewAsync(bool range)
+    {
         if (!CanPlayReference || _cursor is not { } cursor || _practiceBusy || _importBusy)
             return;
 
@@ -81,7 +87,8 @@ public sealed partial class MainView
                     UpdateTimeline(measure, track.MeasureCount);
                 RefreshChordHintsAtBeat(beat, endBeat);
             }
-            if (OperatingSystem.IsWindows())
+            var output = App.ReferenceNoteOutput;
+            if (OperatingSystem.IsWindows() && output is null)
             {
                 await NotePreview.PlayAsync(
                     rate => CreatePreview(rate),
@@ -93,7 +100,7 @@ public sealed partial class MainView
                             TabView.FollowTempo(_ => BeatAt(position()));
                     });
             }
-            else if (App.ReferenceNoteOutput is { } output)
+            else if (output is not null)
             {
                 SetPracticeStatus(preparing);
                 TabView.FollowTempo(_ => BeatAt(output.Position));

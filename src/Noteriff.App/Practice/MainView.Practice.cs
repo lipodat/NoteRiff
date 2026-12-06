@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using System.Diagnostics;
 using static Noteriff.App.Localization.UiText;
@@ -37,12 +38,7 @@ public sealed partial class MainView
             UpdatePracticeToolbar(args.NewSize.Width);
             if (OperatingSystem.IsBrowser() || App.IsNativeMobile)
             {
-                var shortLandscape = args.NewSize.Height < 250 && args.NewSize.Width >= 480;
-                PracticeFooter.RowDefinitions[1].Height = new GridLength(shortLandscape ? 0 : 44);
-                PracticeFooter.ColumnDefinitions[1].Width = shortLandscape ? GridLength.Star : new GridLength(0);
-                PracticeFooter.RowSpacing = shortLandscape ? 0 : 4;
-                Grid.SetRow(RecognitionFooter, shortLandscape ? 0 : 1);
-                Grid.SetColumn(RecognitionFooter, shortLandscape ? 1 : 0);
+                UpdateMobilePracticeFooter(args.NewSize);
             }
             PracticeControlsScroll.Width = Math.Min(400, Math.Max(200, args.NewSize.Width - 48));
             PracticeControlsScroll.MaxHeight = Math.Max(100, args.NewSize.Height - 90);
@@ -66,6 +62,21 @@ public sealed partial class MainView
             if (!_updatingSpeedControls)
                 SetPracticeSpeed(SpeedSlider.Value * 100 / _originalBpm);
         };
+    }
+
+    internal void UpdateMobilePracticeFooter(Size size)
+    {
+        var compact = size.Width > size.Height && size.Height <= 420;
+        var sideBySide = compact && size.Height < 250 && size.Width >= 480;
+        var statusLineHeight = new GridLength(compact ? 18 : 22);
+        PracticePage.Margin = new Thickness(8, 8, 8, compact ? 2 : 8);
+        RecognitionFooter.SetValue(TextBlock.FontSizeProperty, compact ? 13 : 15);
+        RecognitionLines.RowDefinitions[0].Height = RecognitionLines.RowDefinitions[1].Height = statusLineHeight;
+        PracticeFooter.RowDefinitions[1].Height = sideBySide ? new GridLength(0) : GridLength.Auto;
+        PracticeFooter.ColumnDefinitions[1].Width = sideBySide ? GridLength.Star : new GridLength(0);
+        PracticeFooter.RowSpacing = sideBySide ? 0 : compact ? 2 : 4;
+        Grid.SetRow(RecognitionFooter, sideBySide ? 0 : 1);
+        Grid.SetColumn(RecognitionFooter, sideBySide ? 1 : 0);
     }
 
     private void UpdatePracticeToolbar(double width)
@@ -658,9 +669,9 @@ public sealed partial class MainView
         SongPosition.IsEnabled = (!active || paused && !timed) && TabView.IsEnabled && _cursor?.Track.MeasureCount > 1;
         if (_isChordDrill)
             Avalonia.Automation.AutomationProperties.SetName(HomeButton, T("CloseSummary"));
-        HomeButton.IsEnabled = PracticeModePicker.IsEnabled = PracticeSettingsButton.IsEnabled = !_practiceBusy && !_importBusy;
-        TrackButton.IsEnabled = HomeButton.IsEnabled;
-        FollowRepeats.IsEnabled = HomeButton.IsEnabled && !active;
+        HomeButton.IsEnabled = !_importBusy && (!_practiceBusy || _notePreview is not null);
+        PracticeModePicker.IsEnabled = PracticeSettingsButton.IsEnabled = TrackButton.IsEnabled = !_practiceBusy && !_importBusy;
+        FollowRepeats.IsEnabled = TrackButton.IsEnabled && !active;
         SimplifiedTechniques.IsEnabled = FollowRepeats.IsEnabled && _sourceTrack is not null;
         PracticeButton.IsEnabled = !_practiceBusy && !_importBusy &&
             (active || _tuningCompatible && _audioInput is not null && _cursor?.HasPracticeSteps == true);

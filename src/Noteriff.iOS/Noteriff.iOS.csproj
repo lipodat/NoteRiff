@@ -6,8 +6,8 @@
         <ApplicationTitle>Noteriff</ApplicationTitle>
         <ApplicationId>com.noteriff.app</ApplicationId>
         <AppIcon>AppIcon</AppIcon>
-        <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>0.1.7</ApplicationDisplayVersion>
+        <ApplicationVersion>8</ApplicationVersion>
         <TrimMode>copy</TrimMode>
         <!-- Avalonia XAML needs the Mono interpreter on device. Keep audio analysis AOT-compiled. -->
         <MtouchInterpreter>all,-Noteriff.Core</MtouchInterpreter>
